@@ -117,11 +117,10 @@ export function NavegacaoAbas<Id extends string = string>({
 			ref={containerRef}
 			role="tablist"
 			aria-label={ariaLabel}
-			className={`relative flex items-center overflow-x-auto no-scrollbar [touch-action:pan-x] ${
-				ehLinha
+			className={`relative flex items-center overflow-x-auto no-scrollbar [touch-action:pan-x] ${ehLinha
 					? 'border-b border-cor-borda'
 					: 'rounded-xl border border-cor-borda/80 bg-cor-superficie-neutra/80 p-1'
-			} ${className}`}
+				} ${className}`}
 		>
 			{/* Indicador deslizante animado */}
 			{indicador.visivel && (
@@ -131,11 +130,10 @@ export function NavegacaoAbas<Id extends string = string>({
 						transform: `translateX(${indicador.left}px)`,
 						width: `${indicador.width}px`,
 					}}
-					className={`absolute pointer-events-none transition-[transform,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-						ehLinha
+					className={`absolute pointer-events-none transition-[transform,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${ehLinha
 							? 'bottom-0 left-0 h-0.5 bg-cor-primaria'
 							: 'bottom-1 left-0 top-1 rounded-[9px] border border-cor-borda/60 bg-cor-superficie shadow-sutil'
-					}`}
+						}`}
 				/>
 			)}
 
@@ -161,13 +159,11 @@ export function NavegacaoAbas<Id extends string = string>({
 						disabled={item.desabilitado}
 						onClick={() => aoMudarAba(item.id)}
 						onKeyDown={(evento) => tratarNavegacaoTeclado(evento, indice)}
-						className={`relative z-10 flex shrink-0 items-center justify-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-medium transition-colors [touch-action:manipulation] sm:px-5 sm:py-2.5 sm:text-[13px] disabled:cursor-not-allowed disabled:opacity-50 ${
-							ehLinha ? 'pb-3' : ''
-						} ${
-							ativo
+						className={`relative z-10 flex shrink-0 items-center justify-center gap-2 whitespace-nowrap px-4 py-2 text-xs font-medium transition-colors [touch-action:manipulation] sm:px-5 sm:py-2.5 sm:text-[13px] disabled:cursor-not-allowed disabled:opacity-50 ${ehLinha ? 'pb-3' : ''
+							} ${ativo
 								? 'font-semibold text-cor-fonte-primaria'
 								: 'text-cor-fonte-secundaria hover:text-cor-fonte-primaria focus-visible:text-cor-fonte-primaria'
-						}`}
+							}`}
 					>
 						{item.icone && (
 							<span
