@@ -1,24 +1,43 @@
-import { icones } from '../assets/icones';
+import logoDarkTheme from '../assets/logomarca/logo-dark-theme.png';
+
+type TamanhoLogo = 'pequeno' | 'padrao' | 'grande';
 
 interface PropriedadesLogo {
 	/** `claro` para fundos escuros (menu lateral); `escuro` para fundos claros. */
 	variante?: 'claro' | 'escuro';
+	tamanho?: TamanhoLogo;
 	className?: string;
 }
 
-/** Marca do AgendaJá conforme o Figma: selo verde-água + "Agenda" + "Já". */
-export function Logo({ variante = 'escuro', className = '' }: PropriedadesLogo) {
-	const corTexto =
-		variante === 'claro' ? 'text-cor-fonte-invertida' : 'text-cor-fonte-primaria';
+const ALTURA_POR_TAMANHO: Record<TamanhoLogo, string> = {
+	pequeno: 'h-9',
+	padrao: 'h-11',
+	grande: 'h-14',
+};
+
+/** Logomarca oficial do AgendaJá (`logo-dark-theme.png`), com suporte a fundos escuros e claros. */
+export function Logo({
+	variante = 'escuro',
+	tamanho = 'padrao',
+	className = '',
+}: PropriedadesLogo) {
+	const alturaClasse = ALTURA_POR_TAMANHO[tamanho];
+	const envolveFundoEscuro = variante === 'escuro';
 
 	return (
-		<span className={`inline-flex items-center gap-2.5 ${className}`}>
-			<span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-cor-primaria">
-				<img src={icones.marcaCalendario} alt="" width={18} height={18} />
-			</span>
-			<span className={`text-[22px] font-bold leading-none ${corTexto}`}>
-				Agenda<span className="text-cor-primaria">Já</span>
-			</span>
+		<span
+			className={`inline-flex shrink-0 items-center select-none ${
+				envolveFundoEscuro
+					? 'rounded-xl bg-cor-secundaria px-3.5 py-2 shadow-sutil'
+					: ''
+			} ${className}`}
+		>
+			<img
+				src={logoDarkTheme}
+				alt="AgendaJá"
+				draggable={false}
+				className={`${alturaClasse} w-auto object-contain`}
+			/>
 		</span>
 	);
 }

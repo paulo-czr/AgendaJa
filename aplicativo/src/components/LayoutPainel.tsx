@@ -172,18 +172,11 @@ export function LayoutPainel({
 				<Link
 					to="/"
 					aria-label="AgendaJá — página inicial"
-					className="flex items-center gap-2.5"
+					className="flex min-w-0 flex-col items-start gap-1"
 				>
-					<span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-cor-primaria">
-						<img src={icones.marcaCalendario} alt="" width={18} height={18} />
-					</span>
-					<span>
-						<span className="block text-xl font-bold leading-none text-cor-fonte-invertida">
-							Agenda<span className="text-cor-primaria">Já</span>
-						</span>
-						<span className="mt-1.5 block max-w-[200px] truncate text-[11px] font-medium text-cor-fonte-invertida-suave">
-							{empresa.nome}
-						</span>
+					<Logo variante="claro" tamanho="pequeno" />
+					<span className="max-w-[200px] truncate text-[11px] font-medium text-cor-fonte-invertida-suave">
+						{empresa.nome}
 					</span>
 				</Link>
 				<button
