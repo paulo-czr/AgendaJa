@@ -4,36 +4,44 @@ interface PropriedadesCartaoConfiguracao {
 	titulo: string;
 	descricao: string;
 	acaoCabecalho?: ReactNode;
+	compacto?: boolean;
 	children: ReactNode;
 	className?: string;
 }
 
 /**
  * Cartão branco das Configurações: raio de 16px (rounded-2xl), borda sutil,
- * padding de 24px na grade de 4px e cabeçalho com opção de ação contextual.
+ * padding na grade de 4px e cabeçalho com opção de ação contextual.
  * Estilizado com as variáveis de identidade visual hierárquicas.
  */
 export function CartaoConfiguracao({
 	titulo,
 	descricao,
 	acaoCabecalho,
+	compacto = false,
 	children,
 	className = '',
 }: PropriedadesCartaoConfiguracao) {
 	return (
 		<section
-			className={`rounded-2xl border border-cor-borda/80 bg-cor-superficie p-5 shadow-sutil sm:p-6 ${className}`}
+			className={`rounded-2xl border border-cor-borda/80 bg-cor-superficie shadow-sutil ${compacto ? 'p-4 sm:p-5' : 'p-5 sm:p-6'
+				} ${className}`}
 		>
-			<div className="flex flex-wrap items-start justify-between gap-3">
+			<div className="flex flex-wrap items-start justify-between gap-2.5">
 				<div>
-					<h2 className="text-lg font-semibold leading-6 text-cor-fonte-primaria text-balance">
+					<h2
+						className={`font-semibold text-cor-fonte-primaria text-balance ${compacto ? 'text-base leading-5' : 'text-lg leading-6'
+							}`}
+					>
 						{titulo}
 					</h2>
-					<p className="mt-1 text-xs leading-5 text-cor-fonte-secundaria">{descricao}</p>
+					<p className="mt-0.5 text-xs leading-4 text-cor-fonte-secundaria">
+						{descricao}
+					</p>
 				</div>
 				{acaoCabecalho}
 			</div>
-			<div className="mt-6">{children}</div>
+			<div className={compacto ? 'mt-4' : 'mt-6'}>{children}</div>
 		</section>
 	);
 }
@@ -45,11 +53,12 @@ interface PropriedadesCampoConfiguracao
 	ajuda?: string;
 	erro?: string;
 	tabular?: boolean;
+	compacto?: boolean;
 }
 
 /**
  * Campo padronizado na grade de 4px:
- * - Altura de 44px (h-11) e raio de 8px (rounded-lg, aninhado ao cartão de 16px)
+ * - Altura de 44px (h-11) ou 40px (h-10 no modo compacto) e raio de 8px
  * - Foco acessível via :focus-visible com cor-primaria
  * - Vínculo semântico aria-invalid e aria-describedby para erro e ajuda
  */
@@ -59,6 +68,7 @@ export function CampoConfiguracao({
 	ajuda,
 	erro,
 	tabular = false,
+	compacto = false,
 	id,
 	name,
 	className = '',
@@ -81,7 +91,8 @@ export function CampoConfiguracao({
 				name={name ?? id}
 				aria-invalid={erro ? true : undefined}
 				aria-describedby={descricoes}
-				className={`mt-2 h-11 w-full rounded-lg border px-3.5 text-[13px] text-cor-fonte-primaria transition-colors placeholder:text-cor-fonte-secundaria read-only:cursor-default read-only:bg-cor-superficie-neutra/70 read-only:text-cor-fonte-secundaria focus-visible:bg-cor-superficie focus-visible:outline-none focus-visible:ring-2 read-only:focus-visible:border-cor-borda read-only:focus-visible:bg-cor-superficie-neutra/70 read-only:focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-60 ${tabular ? 'tabular-nums' : ''
+				className={`w-full rounded-lg border px-3.5 text-[13px] text-cor-fonte-primaria transition-colors placeholder:text-cor-fonte-secundaria read-only:cursor-default read-only:bg-cor-superficie-neutra/70 read-only:text-cor-fonte-secundaria focus-visible:bg-cor-superficie focus-visible:outline-none focus-visible:ring-2 read-only:focus-visible:border-cor-borda read-only:focus-visible:bg-cor-superficie-neutra/70 read-only:focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-60 ${compacto ? 'mt-1.5 h-10' : 'mt-2 h-11'
+					} ${tabular ? 'tabular-nums' : ''
 					} ${erro
 						? 'border-cor-perigo bg-cor-perigo-fundo/40 focus-visible:border-cor-perigo focus-visible:ring-cor-perigo/25'
 						: 'border-cor-borda bg-cor-fundo focus-visible:border-cor-primaria focus-visible:ring-cor-primaria/25'

@@ -9,7 +9,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Botao } from '../../../components/Botao';
 import { LayoutPainel } from '../../../components/LayoutPainel';
-import { NavegacaoAbas, type ItemAba } from '../../../components/NavegacaoAbas';
+import {
+	PillNav,
+	type PillNavItem,
+} from '../../../components/reactbits/PillNav';
 import { notificar } from '../../../lib/notificacoes';
 import { obterMensagemErro } from '../../../lib/obter-mensagem-erro';
 import { usarAutenticacao } from '../../autenticacao/hooks/usarAutenticacao';
@@ -17,10 +20,8 @@ import { CartaoBloqueios } from '../componentes/CartaoBloqueios';
 import { AbaCategorias } from '../componentes/AbaCategorias';
 import {
 	CartaoDadosEmpresa,
-	CartaoDuracaoPadrao,
-	CartaoFuncionamento,
 	CartaoIdentidadePublica,
-	CartaoPausa,
+	CartaoRegrasAtendimento,
 	CartaoSobreDisponibilidade,
 	type AlterarCampo,
 } from '../componentes/CartoesConfiguracoes';
@@ -298,11 +299,10 @@ export function PaginaConfiguracoes() {
 		(c) => obterAbaDoCampo(c as keyof FormularioConfiguracoes) === 'atendimento',
 	).length;
 
-	const itensAbas: ItemAba<AbaConfiguracoes>[] = [
+	const itensAbas: PillNavItem<AbaConfiguracoes>[] = [
 		{
 			id: 'empresa',
-			rotulo: 'Empresa',
-			descricao: 'Dados cadastrais e contato público',
+			label: 'Empresa',
 			badge:
 				errosEmpresa > 0 ? (
 					<span className="grid size-4 place-items-center rounded-full bg-cor-perigo text-[10px] font-bold text-cor-fonte-invertida">
@@ -312,8 +312,7 @@ export function PaginaConfiguracoes() {
 		},
 		{
 			id: 'atendimento',
-			rotulo: 'Atendimento e horários',
-			descricao: 'Expediente, intervalos e duração padrão',
+			label: 'Atendimento e horários',
 			badge:
 				errosAtendimento > 0 ? (
 					<span className="grid size-4 place-items-center rounded-full bg-cor-perigo text-[10px] font-bold text-cor-fonte-invertida">
@@ -323,19 +322,17 @@ export function PaginaConfiguracoes() {
 		},
 		{
 			id: 'bloqueios',
-			rotulo: 'Bloqueios na agenda',
-			descricao: 'Feriados, férias e manutenções',
+			label: 'Bloqueios na agenda',
 			badge:
 				organizacao && agenda.bloqueios.length > 0 ? (
-					<span className="rounded bg-cor-fundo px-1.5 py-0.5 text-[10px] font-semibold text-cor-fonte-secundaria">
+					<span className="rounded-full bg-cor-primaria-suave px-1.5 py-0.5 text-[10px] font-semibold text-cor-primaria-escura">
 						{agenda.bloqueios.length}
 					</span>
 				) : undefined,
 		},
 		{
 			id: 'categorias',
-			rotulo: 'Categorias',
-			descricao: 'Grupos de serviços da vitrine',
+			label: 'Categorias',
 		},
 	];
 
@@ -410,14 +407,17 @@ export function PaginaConfiguracoes() {
 						</div>
 					)}
 
-					{/* Componente reutilizável de navegação por abas com indicador deslizante fluido */}
-					<div className="mb-6">
-						<NavegacaoAbas<AbaConfiguracoes>
-							itens={itensAbas}
-							abaAtiva={abaAtiva}
-							aoMudarAba={mudarAba}
+					{/* Barra de navegação em pílula (PillNav) */}
+					<div className="mb-4">
+						<PillNav<AbaConfiguracoes>
+							items={itensAbas}
+							activeId={abaAtiva}
+							onSelect={mudarAba}
+							variant="claro"
+							size="md"
 							ariaLabel="Seções das configurações"
-							className="max-w-3xl"
+							idPrefix="aba"
+							panelIdPrefix="painel-aba"
 						/>
 					</div>
 
@@ -427,7 +427,7 @@ export function PaginaConfiguracoes() {
 							id={`painel-aba-${abaAtiva}`}
 							role="tabpanel"
 							aria-labelledby={`aba-${abaAtiva}`}
-							className="animar-painel-aba max-w-3xl"
+							className="animar-painel-aba max-w-4xl pb-4 lg:pb-0"
 						>
 							{organizacao ? (
 								<AbaCategorias />
@@ -468,7 +468,7 @@ export function PaginaConfiguracoes() {
 								>
 									{/* Seção 1: Empresa */}
 									{abaAtiva === 'empresa' && (
-										<div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start ">
+										<div className="grid gap-5 pb-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-stretch lg:pb-0">
 											<CartaoDadosEmpresa
 												formulario={formulario}
 												alterar={alterar}
@@ -481,33 +481,19 @@ export function PaginaConfiguracoes() {
 
 									{/* Seção 2: Atendimentos e Horários */}
 									{abaAtiva === 'atendimento' && (
-										<div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">
-											<div className="space-y-6">
-												<CartaoFuncionamento
-													formulario={formulario}
-													alterar={alterar}
-													erros={errosCampos}
-												/>
-												<CartaoPausa
-													formulario={formulario}
-													alterar={alterar}
-													erros={errosCampos}
-												/>
-												<CartaoDuracaoPadrao
-													formulario={formulario}
-													alterar={alterar}
-													erros={errosCampos}
-												/>
-											</div>
-											<div className="lg:sticky lg:top-8">
-												<CartaoSobreDisponibilidade formulario={formulario} />
-											</div>
+										<div className="grid gap-5 pb-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-stretch lg:pb-0">
+											<CartaoRegrasAtendimento
+												formulario={formulario}
+												alterar={alterar}
+												erros={errosCampos}
+											/>
+											<CartaoSobreDisponibilidade formulario={formulario} />
 										</div>
 									)}
 
 									{/* Seção 3: Bloqueios */}
 									{abaAtiva === 'bloqueios' && (
-										<div className="max-w-3xl">
+										<div className="max-w-4xl pb-4 lg:pb-0">
 											{organizacao ? (
 												<CartaoBloqueios agenda={agenda} />
 											) : (
@@ -534,24 +520,26 @@ export function PaginaConfiguracoes() {
 								</div>
 							</form>
 
-							<div className="mt-6 flex items-center gap-3 lg:hidden">
-								{!cadastrando && possuiAlteracoes && (
-									<Botao
-										variante="outline"
-										onClick={descartarAlteracoes}
-										disabled={salvando}
-										className="h-11"
-									>
-										Descartar
-									</Botao>
-								)}
-								<BotaoSalvarConfiguracoes
-									salvando={salvando}
-									cadastrando={cadastrando}
-									desabilitado={!formulario}
-									className="flex-1"
-								/>
-							</div>
+							{(abaAtiva === 'empresa' || abaAtiva === 'atendimento') && (
+								<div className="fixed inset-x-0 bottom-[84px] z-20 flex items-center gap-3 border-t border-cor-borda bg-cor-superficie/95 px-4 py-2.5 backdrop-blur-sm lg:hidden">
+									{!cadastrando && possuiAlteracoes && (
+										<Botao
+											variante="outline"
+											onClick={descartarAlteracoes}
+											disabled={salvando}
+											className="h-10"
+										>
+											Descartar
+										</Botao>
+									)}
+									<BotaoSalvarConfiguracoes
+										salvando={salvando}
+										cadastrando={cadastrando}
+										desabilitado={!formulario}
+										className="h-10 flex-1"
+									/>
+								</div>
+							)}
 						</>
 					)}
 				</>
