@@ -14,6 +14,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Botao } from '../../../components/Botao';
 import { LayoutPainel } from '../../../components/LayoutPainel';
 import CountUp from '../../../components/reactbits/CountUp';
+import { PillNav } from '../../../components/reactbits/PillNav';
 import { notificar } from '../../../lib/notificacoes';
 import { obterMensagemErro } from '../../../lib/obter-mensagem-erro';
 import { usarAutenticacao } from '../../autenticacao/hooks/usarAutenticacao';
@@ -463,31 +464,45 @@ export function PaginaServicos() {
 			) : (
 				<section className="rounded-2xl border border-cor-borda/80 bg-cor-superficie shadow-sutil">
 					<div className="flex flex-wrap items-center justify-between gap-3 border-b border-cor-borda/80 px-5 py-4">
-						<div className="flex items-center gap-1 rounded-lg bg-cor-fundo p-1">
-							{(
-								[
-									{ id: 'todos', rotulo: 'Todos', total: servicos.length },
-									{ id: 'ativos', rotulo: 'Ativos', total: contagemAtivos },
-									{ id: 'inativos', rotulo: 'Inativos', total: contagemInativos },
-								] as const
-							).map((item) => {
-								const ativo = filtroStatus === item.id;
-								return (
-									<button
-										key={item.id}
-										type="button"
-										onClick={() => definirFiltroStatus(item.id)}
-										className={`rounded-md px-3 py-1.5 text-xs font-medium tabular-nums transition-colors ${
-											ativo
-												? 'bg-cor-superficie text-cor-fonte-primaria shadow-sutil'
-												: 'text-cor-fonte-secundaria hover:text-cor-fonte-primaria'
-										}`}
-									>
-										{item.rotulo} (<CountUp to={item.total} duration={0.5} trigger="load" />)
-									</button>
-								);
-							})}
-						</div>
+						<PillNav<FiltroStatus>
+							variant="claro"
+							size="sm"
+							ariaLabel="Filtrar serviços por status"
+							activeId={filtroStatus}
+							onSelect={definirFiltroStatus}
+							items={[
+								{
+									id: 'todos',
+									label: (
+										<>
+											Todos (
+											<CountUp to={servicos.length} duration={0.5} trigger="load" />
+											)
+										</>
+									),
+								},
+								{
+									id: 'ativos',
+									label: (
+										<>
+											Ativos (
+											<CountUp to={contagemAtivos} duration={0.5} trigger="load" />
+											)
+										</>
+									),
+								},
+								{
+									id: 'inativos',
+									label: (
+										<>
+											Inativos (
+											<CountUp to={contagemInativos} duration={0.5} trigger="load" />
+											)
+										</>
+									),
+								},
+							]}
+						/>
 
 						<div className="relative w-full sm:w-64">
 							<Search
@@ -515,16 +530,14 @@ export function PaginaServicos() {
 							{servicosFiltrados.map((servico) => (
 								<li
 									key={servico.id}
-									className={`flex flex-col gap-4 px-5 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${
-										servico.ativo ? '' : 'bg-cor-fundo/40 opacity-70'
-									}`}
+									className={`flex flex-col gap-4 px-5 py-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${servico.ativo ? '' : 'bg-cor-fundo/40 opacity-70'
+										}`}
 								>
 									<div className="min-w-0 flex-1">
 										<div className="flex flex-wrap items-center gap-2.5">
 											<span
-												className={`size-2 shrink-0 rounded-full ${
-													servico.ativo ? 'bg-cor-primaria' : 'bg-cor-fonte-secundaria/50'
-												}`}
+												className={`size-2 shrink-0 rounded-full ${servico.ativo ? 'bg-cor-primaria' : 'bg-cor-fonte-secundaria/50'
+													}`}
 												title={servico.ativo ? 'Ativo' : 'Inativo'}
 											/>
 											<h2 className="truncate text-sm font-semibold text-cor-fonte-primaria">
