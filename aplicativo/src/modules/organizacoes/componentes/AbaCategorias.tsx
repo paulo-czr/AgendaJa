@@ -71,6 +71,7 @@ export function AbaCategorias() {
 
 	return (
 		<CartaoConfiguracao
+			compacto
 			titulo="Categorias de serviços"
 			descricao="Organize seu catálogo em grupos exibidos na vitrine pública"
 			acaoCabecalho={
@@ -87,6 +88,7 @@ export function AbaCategorias() {
 				className="flex flex-col gap-3 sm:flex-row sm:items-end"
 			>
 				<CampoConfiguracao
+					compacto
 					id="nova-categoria"
 					rotulo="Nova categoria"
 					value={novoNome}
@@ -135,7 +137,7 @@ export function AbaCategorias() {
 						</div>
 					</div>
 				) : (
-					<ul className="divide-y divide-cor-borda/70 rounded-xl border border-cor-borda/80 bg-cor-superficie">
+					<ul className="max-h-64 divide-y divide-cor-borda/70 overflow-y-auto rounded-xl border border-cor-borda/80 bg-cor-superficie">
 						{categorias.map((categoria) => {
 							const editando = idEditando === categoria.id;
 							const confirmando = idConfirmandoRemocao === categoria.id;

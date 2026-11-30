@@ -116,17 +116,18 @@ export function CartaoBloqueios({ agenda }: PropriedadesCartaoBloqueios = {}) {
 
 	return (
 		<CartaoConfiguracao
+			compacto
 			titulo="Bloqueios na agenda"
 			descricao="Feriados, férias ou manutenções: períodos fechados para novas reservas"
 		>
 			<div aria-live="polite">
 				{carregandoBloqueios ? (
 					<div className="space-y-2" aria-label="Carregando bloqueios…">
-						<div className="h-14 rounded-lg bg-cor-fundo" />
-						<div className="h-14 rounded-lg bg-cor-fundo" />
+						<div className="h-12 rounded-lg bg-cor-fundo" />
+						<div className="h-12 rounded-lg bg-cor-fundo" />
 					</div>
 				) : bloqueios.length === 0 ? (
-					<div className="rounded-lg border border-dashed border-cor-borda bg-cor-fundo/60 px-4 py-3.5">
+					<div className="rounded-lg border border-dashed border-cor-borda bg-cor-fundo/60 px-4 py-3">
 						<p className="text-xs font-medium text-cor-fonte-primaria">
 							Nenhum bloqueio programado
 						</p>
@@ -135,7 +136,7 @@ export function CartaoBloqueios({ agenda }: PropriedadesCartaoBloqueios = {}) {
 						</p>
 					</div>
 				) : (
-					<ul className="space-y-2">
+					<ul className="max-h-48 space-y-2 overflow-y-auto pr-1">
 						{bloqueios.map((bloqueio) => {
 							const confirmando = idConfirmandoRemocao === bloqueio.id;
 							const descricaoPeriodo = descreverPeriodo(
@@ -207,12 +208,13 @@ export function CartaoBloqueios({ agenda }: PropriedadesCartaoBloqueios = {}) {
 				document.body,
 			)}
 
-			<div className="mt-6 border-t border-cor-borda pt-6">
+			<div className="mt-4 border-t border-cor-borda pt-4">
 				<p className="text-xs font-semibold text-cor-fonte-primaria">
 					Programar novo bloqueio
 				</p>
-				<div className="mt-3 grid gap-4 sm:grid-cols-2 sm:gap-6">
+				<div className="mt-2.5 grid gap-3 sm:grid-cols-2 sm:gap-4">
 					<CampoConfiguracao
+						compacto
 						id="bloqueio-inicio"
 						form={ID_FORMULARIO_BLOQUEIO}
 						rotulo="Início"
@@ -225,6 +227,7 @@ export function CartaoBloqueios({ agenda }: PropriedadesCartaoBloqueios = {}) {
 						tabular
 					/>
 					<CampoConfiguracao
+						compacto
 						id="bloqueio-fim"
 						form={ID_FORMULARIO_BLOQUEIO}
 						rotulo="Fim"
@@ -239,8 +242,9 @@ export function CartaoBloqueios({ agenda }: PropriedadesCartaoBloqueios = {}) {
 					/>
 				</div>
 
-				<div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+				<div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
 					<CampoConfiguracao
+						compacto
 						id="bloqueio-motivo"
 						form={ID_FORMULARIO_BLOQUEIO}
 						rotulo="Motivo (opcional)"
