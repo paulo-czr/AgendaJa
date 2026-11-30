@@ -373,15 +373,15 @@ const BlurText = ({
           : INSTANT;
     const style: MotionStyle | undefined = fromColor
       ? {
-          ...pieceStyle,
-          color: tinted ? fromColor : undefined,
-          transition:
-            phase === 'in'
-              ? `color ${totalDuration * 0.9}s ${CSS_EASE} ${rank * stagger}s`
-              : phase === 'out'
-                ? `color ${exitDuration}s ${CSS_EASE} ${rank * exitStagger}s`
-                : 'none'
-        }
+        ...pieceStyle,
+        color: tinted ? fromColor : undefined,
+        transition:
+          phase === 'in'
+            ? `color ${totalDuration * 0.9}s ${CSS_EASE} ${rank * stagger}s`
+            : phase === 'out'
+              ? `color ${exitDuration}s ${CSS_EASE} ${rank * exitStagger}s`
+              : 'none'
+      }
       : pieceStyle;
 
     return (
