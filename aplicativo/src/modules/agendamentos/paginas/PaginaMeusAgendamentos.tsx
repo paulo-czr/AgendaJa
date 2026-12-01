@@ -109,7 +109,10 @@ export function PaginaMeusAgendamentos() {
 				</p>
 			</CabecalhoCliente>
 
-			<main className="mx-auto max-w-5xl space-y-8 px-5 pb-16 pt-6 sm:px-8">
+			<main
+				id="conteudo-principal"
+				className="mx-auto max-w-5xl scroll-mt-20 space-y-8 px-5 pb-16 pt-6 sm:px-8"
+			>
 				{erro ? (
 					<div className="rounded-2xl bg-cor-superficie p-6 text-sm text-cor-perigo shadow-sutil" role="alert">
 						<p className="font-semibold">Não foi possível carregar seus agendamentos</p>

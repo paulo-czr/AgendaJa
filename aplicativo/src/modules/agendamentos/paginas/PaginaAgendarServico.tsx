@@ -164,7 +164,10 @@ export function PaginaAgendarServico() {
 				</div>
 			</CabecalhoCliente>
 
-			<main className="mx-auto max-w-5xl px-5 pb-16 pt-6 sm:px-8">
+			<main
+				id="conteudo-principal"
+				className="mx-auto max-w-5xl scroll-mt-20 px-5 pb-16 pt-6 sm:px-8"
+			>
 				<form
 					onSubmit={(evento) => void confirmar(evento)}
 					className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start"
@@ -200,7 +203,7 @@ export function PaginaAgendarServico() {
 						</div>
 					</section>
 
-					<aside className="rounded-2xl bg-cor-secundaria p-5 text-cor-fonte-invertida lg:sticky lg:top-6">
+					<aside className="rounded-2xl bg-cor-secundaria p-5 text-cor-fonte-invertida lg:sticky lg:top-24">
 						<p className="text-xs text-cor-fonte-invertida-suave">Seu agendamento</p>
 						<p className="mt-2 text-lg font-semibold">{servico.nomeServico}</p>
 						<p className="mt-1 text-sm text-cor-fonte-invertida-suave" aria-live="polite">
