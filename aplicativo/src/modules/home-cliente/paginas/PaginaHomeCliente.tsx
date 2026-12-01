@@ -60,7 +60,7 @@ export function PaginaHomeCliente() {
 
 			<main
 				id="estabelecimentos"
-				className="mx-auto max-w-6xl px-6 pb-16 pt-4 sm:px-8"
+				className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-16 pt-4 sm:px-8"
 			>
 				<div className="mb-6 flex flex-wrap items-end justify-between gap-3">
 					<div>
