@@ -100,13 +100,15 @@ export function CartaoAutenticacao({
 
 			<div className="flex items-center justify-center px-4 py-10 sm:px-8">
 				<div className="w-full max-w-[440px]">
-					<Link
-						to="/"
-						aria-label="AgendaJá — página inicial"
-						className="mb-8 inline-block lg:hidden"
-					>
-						<Logo />
-					</Link>
+					<div className="mb-8 flex justify-center lg:hidden">
+						<Link
+							to="/"
+							aria-label="AgendaJá — página inicial"
+							className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cor-primaria"
+						>
+							<Logo tamanho="grande" />
+						</Link>
+					</div>
 
 					<section className="rounded-2xl border border-cor-borda/80 bg-cor-superficie p-7 shadow-sutil sm:p-8">
 						<header className="mb-7">

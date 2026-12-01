@@ -17,9 +17,9 @@ export function PaginaLogin() {
 	const estado: unknown = localizacao.state;
 	const destino =
 		typeof estado === 'object' &&
-		estado !== null &&
-		'de' in estado &&
-		typeof estado.de === 'string'
+			estado !== null &&
+			'de' in estado &&
+			typeof estado.de === 'string'
 			? estado.de
 			: '/';
 
