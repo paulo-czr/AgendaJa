@@ -1,6 +1,7 @@
 import { relations } from 'drizzle-orm';
 import { usuarios } from './usuarios.schema';
 import { organizacoes } from './organizacoes.schema';
+import { clientes } from './clientes.schema';
 import { categoriasServicos } from './categorias-servicos.schema';
 import { servicos } from './servicos.schema';
 import { agendamentos } from './agendamentos.schema';
@@ -12,11 +13,11 @@ import { relatorios } from './relatorios.schema';
 import { tokensAutenticacao } from './autenticacao.schema';
 
 /**
- * Relações de usuários com organizações administradas, agendamentos e laudos vinculados.
+ * Relações de usuários com organizações administradas, fichas de cliente vinculadas e laudos.
  */
 export const usuariosRelations = relations(usuarios, ({ many }) => ({
 	organizacoes: many(organizacoes),
-	agendamentosComoCliente: many(agendamentos),
+	fichasCliente: many(clientes),
 	relatoriosComoCliente: many(relatorios, { relationName: 'cliente_relatorio' }),
 	relatoriosGerados: many(relatorios, { relationName: 'usuario_relatorio' }),
 	tokensAutenticacao: many(tokensAutenticacao),
@@ -33,6 +34,7 @@ export const organizacoesRelations = relations(
 			references: [usuarios.id],
 		}),
 		servicos: many(servicos),
+		clientes: many(clientes),
 		categoriasServicos: many(categoriasServicos),
 		configuracoesAgenda: many(configuracoesAgenda),
 		bloqueiosAgenda: many(bloqueiosAgenda),
@@ -70,12 +72,27 @@ export const servicosRelations = relations(servicos, ({ one, many }) => ({
 }));
 
 /**
- * Relações de agendamentos com o cliente solicitante, serviço contratado e relatório técnico.
+ * Relações da ficha de cliente com a organização, a conta vinculada e os agendamentos.
+ */
+export const clientesRelations = relations(clientes, ({ one, many }) => ({
+	organizacao: one(organizacoes, {
+		fields: [clientes.idOrganizacao],
+		references: [organizacoes.id],
+	}),
+	usuario: one(usuarios, {
+		fields: [clientes.idUsuario],
+		references: [usuarios.id],
+	}),
+	agendamentos: many(agendamentos),
+}));
+
+/**
+ * Relações de agendamentos com a ficha do cliente, serviço contratado e relatório técnico.
  */
 export const agendamentosRelations = relations(agendamentos, ({ one }) => ({
-	cliente: one(usuarios, {
+	cliente: one(clientes, {
 		fields: [agendamentos.idCliente],
-		references: [usuarios.id],
+		references: [clientes.id],
 	}),
 	servico: one(servicos, {
 		fields: [agendamentos.idServico],

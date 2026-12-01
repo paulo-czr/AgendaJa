@@ -5,9 +5,10 @@ import {
 	text,
 	integer,
 	timestamp,
+	index,
 } from 'drizzle-orm/pg-core';
 import type { InferSelectModel, InferInsertModel } from 'drizzle-orm';
-import { usuarios } from './usuarios.schema';
+import { clientes } from './clientes.schema';
 import { servicos } from './servicos.schema';
 
 /**
@@ -21,13 +22,14 @@ export const agendamentoStatusEnum = pgEnum('agendamento_status', [
 ]);
 
 /**
- * Registro de agendamento vinculando cliente e serviço em um intervalo de data e hora.
+ * Registro de agendamento vinculando a ficha do cliente (da organização) e o
+ * serviço em um intervalo de data e hora.
  */
 export const agendamentos = pgTable('agendamentos', {
 	id: serial('id').primaryKey(),
 	idCliente: integer('id_cliente')
 		.notNull()
-		.references(() => usuarios.id, { onDelete: 'restrict' }),
+		.references(() => clientes.id, { onDelete: 'restrict' }),
 	idServico: integer('id_servico')
 		.notNull()
 		.references(() => servicos.id, { onDelete: 'restrict' }),
@@ -45,7 +47,14 @@ export const agendamentos = pgTable('agendamentos', {
 	atualizadoEm: timestamp('atualizado_em', { withTimezone: true })
 		.defaultNow()
 		.notNull(),
-});
+},
+(tabela) => [
+	index('agendamentos_id_servico_inicio_idx').on(
+		tabela.idServico,
+		tabela.dataHoraInicio,
+	),
+	index('agendamentos_id_cliente_idx').on(tabela.idCliente),
+]);
 
 export type Agendamento = InferSelectModel<typeof agendamentos>;
 export type NovoAgendamento = InferInsertModel<typeof agendamentos>;

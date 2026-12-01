@@ -29,6 +29,13 @@
       "when": 1795606829110,
       "tag": "0003_categorias_servicos",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796084101380,
+      "tag": "0004_clientes_agendamentos",
+      "breakpoints": true
     }
   ]
 }

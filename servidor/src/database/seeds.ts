@@ -10,7 +10,7 @@ dotenv.config();
 /**
  * Povoa o banco de dados com registros essenciais para desenvolvimento e validação manual.
  * Insere usuários de teste (cliente e prestador), organização, grade semanal, serviços,
- * agendamento e relatório técnico.
+ * fichas de clientes, agendamento e relatório técnico.
  */
 async function semear() {
 	const connectionString = process.env.DATABASE_URL;
@@ -119,6 +119,26 @@ async function semear() {
 			`Serviços cadastrados: ${servicoPreventivo.nomeServico}, ${servicoEspecializado.nomeServico}`,
 		);
 
+		// Ficha da cliente na organização (vinculada à conta) e uma ficha de
+		// balcão, cadastrada pela empresa sem conta no sistema.
+		const [fichaCliente] = await db
+			.insert(schema.clientes)
+			.values({
+				idOrganizacao: organizacao.id,
+				idUsuario: cliente.id,
+				nome: cliente.nome,
+				telefone: cliente.telefone,
+				email: cliente.email,
+			})
+			.returning();
+
+		await db.insert(schema.clientes).values({
+			idOrganizacao: organizacao.id,
+			nome: 'Rafael Almeida',
+			telefone: '81999345678',
+			observacoes: 'Prefere ser atendido pela manhã.',
+		});
+
 		const agora = new Date();
 		const inicioAgendamento = new Date(agora.getTime() + 24 * 60 * 60 * 1000);
 		inicioAgendamento.setHours(10, 0, 0, 0);
@@ -128,7 +148,7 @@ async function semear() {
 		const [agendamento] = await db
 			.insert(schema.agendamentos)
 			.values({
-				idCliente: cliente.id,
+				idCliente: fichaCliente.id,
 				idServico: servicoPreventivo.id,
 				dataHoraInicio: inicioAgendamento,
 				dataHoraFim: fimAgendamento,
