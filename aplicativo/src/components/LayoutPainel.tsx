@@ -27,14 +27,14 @@ const ITENS_NAVEGACAO: ItemNavegacao[] = [
 		rotulo: 'Agendamentos',
 		rotuloCurto: 'Agenda',
 		iconeMobile: icones.arredondado.calendario,
-		rota: null,
+		rota: '/agendamentos',
 	},
 	{
 		nome: 'clientes',
 		rotulo: 'Clientes',
 		rotuloCurto: 'Clientes',
 		iconeMobile: icones.arredondado.clientes,
-		rota: null,
+		rota: '/clientes',
 	},
 	{
 		nome: 'servicos',

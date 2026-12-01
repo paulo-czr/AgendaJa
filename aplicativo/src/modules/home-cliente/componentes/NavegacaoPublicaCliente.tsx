@@ -15,7 +15,7 @@ export function NavegacaoPublicaCliente({
 	usuario,
 	saindo,
 	aoSair,
-	hrefAgendamentos = '#estabelecimentos',
+	hrefAgendamentos = '/meus-agendamentos',
 }: PropriedadesNavegacaoPublicaCliente) {
 	return (
 		<nav
@@ -34,13 +34,13 @@ export function NavegacaoPublicaCliente({
 							{usuario.nome}
 						</strong>
 					</span>
-					<a
-						href={hrefAgendamentos}
+					<Link
+						to={hrefAgendamentos}
 						className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-cor-secundaria-borda bg-cor-secundaria-suave px-3 text-xs font-medium text-cor-fonte-invertida transition-colors hover:bg-cor-secundaria-borda/60"
 					>
 						<CalendarCheck className="size-3.5 text-cor-primaria" />
 						Meus Agendamentos
-					</a>
+					</Link>
 					<Botao
 						variante="ghost"
 						tamanho="pequeno"
