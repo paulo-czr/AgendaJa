@@ -195,7 +195,7 @@ export function FormularioCliente({
 				</div>
 
 				{cliente?.possuiConta ? (
-					<div className="rounded-xl bg-cor-fundo px-5 py-4">
+					< div className="rounded-xl bg-cor-fundo px-5 py-4">
 						<p className="text-[13px] font-semibold text-cor-fonte-primaria">
 							Este cliente tem conta no AgendaJá
 						</p>
@@ -204,17 +204,8 @@ export function FormularioCliente({
 							conta continuam sendo do cliente.
 						</p>
 					</div>
-				) : (
-					<div className="rounded-xl bg-cor-primaria-suave px-5 py-4">
-						<p className="text-[15px] font-semibold text-cor-primaria-escura">
-							Só o essencial.
-						</p>
-						<p className="mt-1 text-xs text-cor-fonte-secundaria">
-							Nome e telefone são suficientes para começar.
-						</p>
-					</div>
-				)}
+				) : null}
 			</form>
-		</PainelLateral>
+		</PainelLateral >
 	);
 }

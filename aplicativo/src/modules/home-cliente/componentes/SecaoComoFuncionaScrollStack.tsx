@@ -1,4 +1,3 @@
-import { CalendarClock, CheckCircle2, Store } from 'lucide-react';
 import ScrollStack, {
 	ScrollStackItem,
 } from '../../../components/reactbits/ScrollStack';
@@ -6,79 +5,82 @@ import ScrollStack, {
 const PASSOS = [
 	{
 		numero: '01',
+		etiqueta: 'Catálogo',
 		titulo: 'Escolha o estabelecimento',
 		descricao:
-			'Navegue pelas empresas parceiras, confira endereço, telefone e os serviços em destaque antes mesmo de fazer login.',
-		Icone: Store,
+			'Explore as empresas parceiras e consulte endereço, contato e serviços em destaque, sem necessidade de login.',
 	},
 	{
 		numero: '02',
+		etiqueta: 'Serviços',
 		titulo: 'Compare serviços e durações',
 		descricao:
-			'Veja preços transparentes, categorias organizadas e o tempo estimado de cada atendimento na vitrine pública.',
-		Icone: CalendarClock,
+			'Visualize preços claros, categorias organizadas e o tempo estimado de cada atendimento antes de decidir.',
 	},
 	{
 		numero: '03',
-		titulo: 'Reserve com confirmação rápida',
+		etiqueta: 'Agendamento',
+		titulo: 'Reserve com confirmação imediata',
 		descricao:
-			'Selecione o melhor horário conforme a disponibilidade real da empresa e acompanhe seus agendamentos.',
-		Icone: CheckCircle2,
+			'Escolha o horário disponível em tempo real e acompanhe todos os seus agendamentos em um só lugar.',
 	},
 ] as const;
 
 const SOMBRA_CARTAO_TEMA =
-	'0 1px 3px rgb(var(--cor-sombra) / 0.08), 0 10px 28px -14px rgb(var(--cor-sombra) / 0.14)';
+	'0 1px 2px rgb(var(--cor-sombra) / 0.06), 0 18px 40px -20px rgb(var(--cor-sombra) / 0.18)';
 
 export function SecaoComoFuncionaScrollStack() {
 	return (
 		<section
 			aria-labelledby="titulo-como-funciona"
-			className="mx-auto max-w-6xl px-6 py-10 sm:px-8"
+			className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
 		>
-			<div className="mb-6">
+			<header className="mb-6 max-w-2xl sm:mb-8">
+				<p className="text-xs font-semibold uppercase tracking-[0.18em] text-cor-primaria-escura">
+					Como funciona
+				</p>
 				<h2
 					id="titulo-como-funciona"
-					className="text-xl font-semibold text-cor-fonte-primaria [text-wrap:balance] sm:text-2xl"
+					className="mt-1.5 text-xl font-semibold tracking-tight text-cor-fonte-primaria [text-wrap:balance] sm:mt-2 sm:text-3xl"
 				>
-					Do catálogo à confirmação em três passos
+					Do catálogo à confirmação em três etapas
 				</h2>
-			</div>
+			</header>
 
 			<ScrollStack
 				useWindowScroll
 				smoothScroll={false}
-				itemDistance={40}
-				itemStackDistance={16}
-				stackPosition={96}
-				holdDistance={100}
+				itemDistance={32}
+				itemStackDistance={12}
+				stackPosition="12%"
+				holdDistance={120}
 				baseScale={0.94}
 				itemScale={0.03}
 				dimAmount={0.03}
 				blurAmount={0}
 			>
-				{PASSOS.map(({ numero, titulo, descricao, Icone }) => (
+				{PASSOS.map(({ numero, etiqueta, titulo, descricao }) => (
 					<ScrollStackItem
 						key={numero}
 						style={{ boxShadow: SOMBRA_CARTAO_TEMA }}
-						itemClassName="!h-auto !min-h-[208px] !rounded-2xl border border-cor-borda/80 !bg-cor-superficie !p-6 sm:!p-8 !text-cor-fonte-primaria"
+						itemClassName="!h-auto !min-h-[176px] sm:!min-h-[212px] !rounded-2xl border border-cor-borda/80 !bg-cor-superficie !p-5 sm:!p-8 !text-cor-fonte-primaria overflow-hidden relative"
 					>
-						<div className="flex items-start gap-4">
-							<span className="grid size-11 shrink-0 place-items-center rounded-xl bg-cor-primaria-suave text-cor-primaria-escura">
-								<Icone
-									className="size-5"
-									strokeWidth={1.5}
-									aria-hidden="true"
-								/>
-							</span>
-							<div className="min-w-0">
-								<span className="text-xs font-semibold text-cor-primaria-escura tabular-nums">
-									Passo {numero}
-								</span>
-								<h3 className="mt-1 text-base font-semibold text-cor-fonte-primaria sm:text-lg">
+						<span
+							aria-hidden="true"
+							className="pointer-events-none absolute -right-1 -top-3 select-none text-[4.5rem] font-bold leading-none tracking-tighter text-cor-primaria-suave tabular-nums sm:-right-2 sm:-top-6 sm:text-[8.5rem]"
+						>
+							{numero}
+						</span>
+
+						<div className="relative flex h-full flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
+							<div className="min-w-0 max-w-xl pr-10 sm:pr-0">
+								<p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cor-fonte-secundaria">
+									{etiqueta}
+								</p>
+								<h3 className="mt-1 text-base font-semibold tracking-tight text-cor-fonte-primaria sm:mt-1.5 sm:text-xl">
 									{titulo}
 								</h3>
-								<p className="mt-2 max-w-xl text-sm leading-6 text-cor-fonte-secundaria">
+								<p className="mt-1.5 text-[13px] leading-5 text-cor-fonte-secundaria sm:mt-2 sm:text-sm sm:leading-6">
 									{descricao}
 								</p>
 							</div>

@@ -20,31 +20,26 @@ export function NavegacaoPublicaCliente({
 	return (
 		<nav
 			aria-label="Navegação principal"
-			className="flex flex-wrap items-center justify-between gap-4"
+			className="flex items-center justify-between gap-2 sm:gap-4"
 		>
-			<Link to="/" aria-label="AgendaJá — página inicial">
-				<Logo variante="claro" />
+			<Link to="/" aria-label="AgendaJá — página inicial" className="shrink-0">
+				<Logo variante="claro" tamanho="pequeno" />
 			</Link>
 
 			{usuario ? (
-				<div className="flex flex-wrap items-center gap-3">
-					<span className="text-xs text-cor-fonte-invertida-suave">
-						Olá,{' '}
-						<strong className="font-semibold text-cor-fonte-invertida">
-							{usuario.nome}
-						</strong>
-					</span>
+				<div className="flex items-center gap-2 sm:gap-3">
 					<Link
 						to={hrefAgendamentos}
 						className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-cor-secundaria-borda bg-cor-secundaria-suave px-3 text-xs font-medium text-cor-fonte-invertida transition-colors hover:bg-cor-secundaria-borda/60"
 					>
 						<CalendarCheck className="size-3.5 text-cor-primaria" />
-						Meus Agendamentos
+						Agendamentos
 					</Link>
 					<Botao
-						variante="ghost"
+						variante="secundario"
 						tamanho="pequeno"
 						iconeEsquerda={LogOut}
+						ocultarTextoMobile
 						onClick={aoSair}
 						disabled={saindo}
 						className="text-cor-fonte-invertida-suave hover:bg-cor-secundaria-suave hover:text-cor-fonte-invertida"

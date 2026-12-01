@@ -43,12 +43,14 @@ export function CartaoDadosEmpresa({
 	return (
 		<CartaoConfiguracao
 			compacto
+			className="min-w-0"
 			titulo="Sua empresa"
 			descricao="Informações exibidas nos agendamentos"
 		>
 			<div className="space-y-3.5">
 				<CampoConfiguracao
 					compacto
+					className="min-w-0"
 					id="nome-empresa"
 					rotulo="Nome da empresa"
 					value={formulario.nomeFantasia}
@@ -59,9 +61,10 @@ export function CartaoDadosEmpresa({
 					erro={erros?.nomeFantasia}
 					required
 				/>
-				<div className="grid gap-3.5 sm:grid-cols-2 sm:gap-4">
+				<div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
 					<CampoConfiguracao
 						compacto
+						className="min-w-0"
 						id="documento-empresa"
 						rotulo="CPF ou CNPJ"
 						complementoRotulo={
@@ -139,7 +142,7 @@ export function CartaoIdentidadePublica({
 	return (
 		<section
 			aria-label="Prévia da empresa para os clientes"
-			className="rounded-2xl border border-cor-borda/80 bg-cor-superficie p-4 shadow-sutil sm:p-5"
+			className="min-w-0 rounded-2xl border border-cor-borda/80 bg-cor-superficie p-4 shadow-sutil sm:p-5"
 		>
 			<div className="flex items-center justify-between gap-3">
 				<span className="inline-flex items-center gap-2 text-xs font-medium text-cor-primaria-escura">
@@ -176,12 +179,12 @@ export function CartaoIdentidadePublica({
 
 				<div className="mt-3.5 space-y-2 border-t border-cor-borda/70 pt-3 text-xs">
 					<div className="flex items-center justify-between gap-2">
-						<span className="text-cor-fonte-secundaria">Contato</span>
-						<span className="font-medium tabular-nums text-cor-fonte-primaria">{telefone}</span>
+						<span className="shrink-0 text-cor-fonte-secundaria">Contato</span>
+						<span className="min-w-0 truncate font-medium tabular-nums text-cor-fonte-primaria">{telefone}</span>
 					</div>
 					<div className="flex items-start justify-between gap-4">
 						<span className="shrink-0 text-cor-fonte-secundaria">Endereço</span>
-						<span className="truncate text-right font-medium text-cor-fonte-primaria">
+						<span className="min-w-0 truncate text-right font-medium text-cor-fonte-primaria">
 							{endereco}
 						</span>
 					</div>
