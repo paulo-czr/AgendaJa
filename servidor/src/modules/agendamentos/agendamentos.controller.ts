@@ -122,4 +122,13 @@ export class AgendamentosEmpresaControlador {
 	) {
 		return this.agendamentos.alterarStatus(usuario.id, parametros.id, dados.status);
 	}
+
+	@Patch(':id/concluir')
+	@ZodSerializerDto(AgendamentoEmpresaDto)
+	concluir(
+		@UsuarioAtual() usuario: UsuarioAutenticado,
+		@Param() parametros: ParametroIdAgendamentoDto,
+	) {
+		return this.agendamentos.concluir(usuario.id, parametros.id);
+	}
 }
