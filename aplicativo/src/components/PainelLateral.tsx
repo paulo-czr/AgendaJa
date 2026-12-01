@@ -112,9 +112,8 @@ export function PainelLateral({
 						aria-labelledby={idTitulo}
 						aria-describedby={descricao ? idDescricao : undefined}
 						tabIndex={-1}
-						className={`relative flex h-full w-full flex-col bg-cor-superficie shadow-2xl focus:outline-none ${
-							largura === 'larga' ? 'sm:max-w-[640px]' : 'sm:max-w-[560px]'
-						}`}
+						className={`relative flex h-full w-full flex-col bg-cor-superficie shadow-2xl focus:outline-none ${largura === 'larga' ? 'sm:max-w-[640px]' : 'sm:max-w-[560px]'
+							}`}
 						initial={{ x: '100%' }}
 						animate={{ x: 0 }}
 						exit={{ x: '100%' }}

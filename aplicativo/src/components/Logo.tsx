@@ -1,4 +1,5 @@
 import logoDarkTheme from '../assets/logomarca/logo-dark-theme.png';
+import logoLightThemeSemFundo from '../assets/logomarca/logo-light-theme-sem-fundo.png';
 
 type TamanhoLogo = 'pequeno' | 'padrao' | 'grande' | 'extra';
 
@@ -16,24 +17,21 @@ const ALTURA_POR_TAMANHO: Record<TamanhoLogo, string> = {
 	extra: 'h-28',
 };
 
-/** Logomarca oficial do AgendaJá (`logo-dark-theme.png`), com suporte a fundos escuros e claros. */
+/** Logomarca oficial do AgendaJá, com variante para fundos escuros (`claro`) e claros (`escuro`). */
 export function Logo({
 	variante = 'escuro',
 	tamanho = 'padrao',
 	className = '',
 }: PropriedadesLogo) {
 	const alturaClasse = ALTURA_POR_TAMANHO[tamanho];
-	const envolveFundoEscuro = variante === 'escuro';
+	const imagem = variante === 'claro' ? logoDarkTheme : logoLightThemeSemFundo;
 
 	return (
 		<span
-			className={`inline-flex shrink-0 items-center select-none ${envolveFundoEscuro
-				? 'rounded-xl bg-cor-secundaria px-3.5 py-2 shadow-sutil'
-				: ''
-				} ${className}`}
+			className={`inline-flex shrink-0 items-center select-none ${className}`}
 		>
 			<img
-				src={logoDarkTheme}
+				src={imagem}
 				alt="AgendaJá"
 				draggable={false}
 				className={`${alturaClasse} w-auto object-contain`}
