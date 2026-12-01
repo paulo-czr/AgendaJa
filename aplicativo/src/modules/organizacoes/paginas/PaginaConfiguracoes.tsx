@@ -407,8 +407,8 @@ export function PaginaConfiguracoes() {
 						</div>
 					)}
 
-					{/* Barra de navegação em pílula (PillNav) */}
-					<div className="mb-4">
+					{/* Barra de navegação em pílula (PillNav) com scroll horizontal suave */}
+					<div className="-mx-5 mb-4 px-5 sm:mx-0 sm:px-0">
 						<PillNav<AbaConfiguracoes>
 							items={itensAbas}
 							activeId={abaAtiva}

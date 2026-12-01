@@ -15,7 +15,8 @@ export function PaginaHomeCliente() {
 	const { usuario, sair } = usarAutenticacao();
 	const [textoBusca, definirTextoBusca] = useState('');
 	const [buscaAplicada, definirBuscaAplicada] = useState('');
-	const { data, isPending, error } = usarOrganizacoesPublicas(buscaAplicada);
+	const { data, isPending, error, refetch } =
+		usarOrganizacoesPublicas(buscaAplicada);
 
 	if (usuario?.role === 'prestador') {
 		return <Navigate to="/empresa" replace />;
@@ -60,7 +61,7 @@ export function PaginaHomeCliente() {
 
 			<main
 				id="estabelecimentos"
-				className="mx-auto max-w-6xl scroll-mt-20 px-6 pb-16 pt-4 sm:px-8"
+				className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-12 pt-2 sm:px-6 sm:pb-16 sm:pt-4 lg:px-8"
 			>
 				<div className="mb-6 flex flex-wrap items-end justify-between gap-3">
 					<div>
@@ -86,7 +87,7 @@ export function PaginaHomeCliente() {
 				{error ? (
 					<section
 						role="alert"
-						className="rounded-2xl border border-cor-perigo/20 bg-cor-superficie p-6 text-sm text-cor-perigo"
+						className="rounded-2xl border border-cor-perigo/20 bg-cor-superficie p-5 text-sm text-cor-perigo shadow-sutil sm:p-6"
 					>
 						<p className="font-semibold">
 							Não foi possível carregar os estabelecimentos
@@ -94,12 +95,43 @@ export function PaginaHomeCliente() {
 						<p className="mt-1 text-xs text-cor-fonte-secundaria">
 							{obterMensagemErro(error)}
 						</p>
+						<Botao
+							variante="outline"
+							tamanho="pequeno"
+							className="mt-4"
+							onClick={() => void refetch()}
+						>
+							Tentar novamente
+						</Botao>
 					</section>
 				) : isPending ? (
-					<div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-						<div className="h-64 animate-pulse rounded-2xl bg-cor-superficie" />
-						<div className="h-64 animate-pulse rounded-2xl bg-cor-superficie" />
-						<div className="h-64 animate-pulse rounded-2xl bg-cor-superficie" />
+					<div
+						className="grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3"
+						aria-busy="true"
+						aria-label="Carregando estabelecimentos"
+					>
+						{[0, 1, 2].map((item) => (
+							<div
+								key={item}
+								className="flex flex-col justify-between rounded-2xl border border-cor-borda/60 bg-cor-superficie p-4 shadow-sutil sm:p-5"
+							>
+								<div>
+									<div className="flex items-start justify-between gap-3">
+										<div className="h-5 w-40 animate-pulse rounded-md bg-cor-superficie-neutra" />
+										<div className="h-6 w-16 animate-pulse rounded-lg bg-cor-primaria-suave/60" />
+									</div>
+									<div className="mt-3 space-y-2">
+										<div className="h-3.5 w-3/4 animate-pulse rounded bg-cor-fundo" />
+										<div className="h-3.5 w-1/2 animate-pulse rounded bg-cor-fundo" />
+									</div>
+									<div className="mt-4 space-y-2 border-t border-cor-borda/70 pt-4">
+										<div className="h-12 animate-pulse rounded-lg bg-cor-fundo" />
+										<div className="h-12 animate-pulse rounded-lg bg-cor-fundo" />
+									</div>
+								</div>
+								<div className="mt-5 h-11 animate-pulse rounded-lg bg-cor-superficie-neutra" />
+							</div>
+						))}
 					</div>
 				) : organizacoes.length === 0 ? (
 					<section className="rounded-2xl border border-cor-borda/80 bg-cor-superficie p-10 text-center shadow-sutil">
@@ -125,7 +157,7 @@ export function PaginaHomeCliente() {
 						)}
 					</section>
 				) : (
-					<div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+					<div className="grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3">
 						{organizacoes.map((organizacao) => (
 							<CardOrganizacao
 								key={organizacao.id}

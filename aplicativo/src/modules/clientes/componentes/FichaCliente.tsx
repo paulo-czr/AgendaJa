@@ -36,7 +36,7 @@ function Indicador({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
 	);
 }
 
-/** Ficha com contato, indicadores e histórico (Figma: "Histórico do cliente"). */
+/** Ficha com contato, indicadores e histórico */
 export function FichaCliente({ idCliente, aoFechar, aoEditar, aoAgendar }: PropriedadesFichaCliente) {
 	const { data: ficha, isPending, error, refetch } = usarFichaCliente(idCliente);
 	const contato = ficha
@@ -90,29 +90,38 @@ export function FichaCliente({ idCliente, aoFechar, aoEditar, aoAgendar }: Propr
 					<div className="flex flex-wrap gap-2">
 						<a
 							href={`tel:+55${ficha.telefone}`}
-							className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-cor-borda px-3 text-xs font-medium text-cor-fonte-primaria transition-colors hover:bg-cor-fundo"
+							aria-label="Ligar"
+							title="Ligar"
+							className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border border-cor-borda text-xs font-medium text-cor-fonte-primaria transition-colors hover:bg-cor-fundo lg:w-auto lg:justify-start lg:px-3"
 						>
 							<Phone className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-							Ligar
+							<span className="hidden lg:inline">Ligar</span>
 						</a>
+
 						<a
 							href={linkWhatsapp(ficha.telefone)}
 							target="_blank"
 							rel="noreferrer"
-							className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-cor-borda px-3 text-xs font-medium text-cor-fonte-primaria transition-colors hover:bg-cor-fundo"
+							aria-label="WhatsApp"
+							title="WhatsApp"
+							className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border border-cor-borda text-xs font-medium text-cor-fonte-primaria transition-colors hover:bg-cor-fundo lg:w-auto lg:justify-start lg:px-3"
 						>
 							<MessageCircle className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-							WhatsApp
+							<span className="hidden lg:inline">WhatsApp</span>
 						</a>
+
 						{ficha.email && (
 							<a
 								href={`mailto:${ficha.email}`}
-								className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-cor-borda px-3 text-xs font-medium text-cor-fonte-primaria transition-colors hover:bg-cor-fundo"
+								aria-label="E-mail"
+								title="E-mail"
+								className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border border-cor-borda text-xs font-medium text-cor-fonte-primaria transition-colors hover:bg-cor-fundo lg:w-auto lg:justify-start lg:px-3"
 							>
 								<Mail className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-								E-mail
+								<span className="hidden lg:inline">E-mail</span>
 							</a>
 						)}
+
 						{ficha.possuiConta && (
 							<span className="inline-flex h-9 items-center rounded-lg bg-cor-primaria-suave px-3 text-xs font-medium text-cor-primaria-escura">
 								Tem conta no AgendaJá

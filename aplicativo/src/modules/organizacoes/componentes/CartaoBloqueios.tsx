@@ -249,7 +249,7 @@ export function CartaoBloqueios({ agenda }: PropriedadesCartaoBloqueios = {}) {
 						form={ID_FORMULARIO_BLOQUEIO}
 						rotulo="Motivo (opcional)"
 						complementoRotulo={
-							<span className="flex items-center gap-1">
+							<span className="flex flex-wrap items-center gap-1">
 								{SUGESTOES_MOTIVO.map((sugestao) => (
 									<button
 										key={sugestao}

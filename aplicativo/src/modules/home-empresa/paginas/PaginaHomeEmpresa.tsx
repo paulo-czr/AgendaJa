@@ -1,6 +1,7 @@
 import {
 	AlertTriangle,
 	Briefcase,
+	BriefcaseBusinessIcon,
 	CalendarClock,
 	CalendarDays,
 	ChevronRight,
@@ -8,7 +9,6 @@ import {
 	Copy,
 	ExternalLink,
 	MessageCircle,
-	Plus,
 	Star,
 	Tags,
 } from 'lucide-react';
@@ -74,11 +74,11 @@ export function PaginaHomeEmpresa() {
 
 	const pilares = resumo
 		? [
-				true,
-				resumo.agendaConfigurada,
-				resumo.totalServicosAtivos > 0,
-				resumo.totalCategorias > 0,
-			]
+			true,
+			resumo.agendaConfigurada,
+			resumo.totalServicosAtivos > 0,
+			resumo.totalCategorias > 0,
+		]
 		: [];
 	useEffect(() => {
 		const timer = setInterval(() => {
@@ -132,15 +132,20 @@ export function PaginaHomeEmpresa() {
 						<Botao
 							variante="outline"
 							iconeEsquerda={Copy}
+							ocultarTextoMobile
 							onClick={() => void copiarLinkVitrine()}
-							className="h-11"
+							className="h-10 sm:h-11"
 						>
 							Copiar vitrine
 						</Botao>
 					)}
 					<Link to="/servicos">
-						<Botao variante="primario" iconeEsquerda={Plus} className="h-11">
-							Novo serviço
+						<Botao
+							variante="primario"
+							iconeEsquerda={BriefcaseBusinessIcon}
+							className="h-10 sm:h-11"
+						>
+							Serviços
 						</Botao>
 					</Link>
 				</div>
@@ -171,12 +176,12 @@ export function PaginaHomeEmpresa() {
 				<div className="space-y-6">
 					{/* Checklist de Ativação */}
 					{precisaAtivacao && (
-						<section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-cor-alerta/30 bg-cor-alerta-fundo/60 px-5 py-4">
-							<div className="flex items-start gap-3">
+						<section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cor-alerta/30 bg-cor-alerta-fundo/60 px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4">
+							<div className="flex min-w-0 items-start gap-3">
 								<span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-cor-superficie text-cor-alerta">
 									<AlertTriangle className="size-4" strokeWidth={1.75} />
 								</span>
-								<div>
+								<div className="min-w-0">
 									<h2 className="text-sm font-semibold text-cor-fonte-primaria">
 										Complete a ativação da sua empresa
 									</h2>
@@ -206,8 +211,8 @@ export function PaginaHomeEmpresa() {
 					{/* Linha 1 do Bento Grid (3 colunas inspiradas na referência) */}
 					<section className="grid gap-4 lg:grid-cols-12">
 						{/* Coluna 1: Status + 2 Mini-Charts */}
-						<div className="flex flex-col gap-4 lg:col-span-4">
-							<div className="rounded-2xl border border-cor-borda/80 bg-cor-superficie p-5 shadow-sutil">
+						<div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+							<div className="rounded-2xl border border-cor-borda/80 bg-cor-superficie p-4 shadow-sutil sm:p-5">
 								<h2 className="text-xl font-semibold text-cor-fonte-primaria">
 									<BlurText
 										text={`Olá, ${usuario?.nome?.trim().split(' ')[0] ?? ''}! `}
@@ -221,8 +226,8 @@ export function PaginaHomeEmpresa() {
 								<FaixaDestaques itens={destaquesDoDia} />
 							</div>
 
-							<div className="grid grid-cols-2 gap-4">
-								<div className="rounded-2xl border border-cor-borda/80 bg-cor-superficie p-4 shadow-sutil">
+							<div className="grid grid-cols-2 gap-3 sm:gap-4">
+								<div className="min-w-0 rounded-2xl border border-cor-borda/80 bg-cor-superficie p-3.5 shadow-sutil sm:p-4">
 									<p className="text-xl font-semibold text-cor-fonte-primaria tabular-nums">
 										<CountUp
 											to={resumo.totalServicosAtivos}
@@ -236,7 +241,7 @@ export function PaginaHomeEmpresa() {
 									</p>
 								</div>
 
-								<div className="rounded-2xl border border-cor-borda/80 bg-cor-superficie p-4 shadow-sutil">
+								<div className="min-w-0 rounded-2xl border border-cor-borda/80 bg-cor-superficie p-3.5 shadow-sutil sm:p-4">
 									<p className="text-xl font-semibold text-cor-fonte-primaria tabular-nums">
 										{totalHorasSemana.toFixed(0)}h
 										<span className="text-xs font-normal text-cor-fonte-secundaria">
@@ -252,12 +257,12 @@ export function PaginaHomeEmpresa() {
 						</div>
 
 						{/* Coluna 2: Calendário Mensal de Atendimento */}
-						<div className="lg:col-span-4">
+						<div className="min-w-0 lg:col-span-4">
 							<CalendarioFuncionamento gradeSemanal={resumo.gradeSemanal} />
 						</div>
 
 						{/* Coluna 3: Informações, Gauge de Prontidão e Cartão da Vitrine */}
-						<div className="flex flex-col justify-between gap-4 rounded-2xl border border-cor-borda/80 bg-cor-superficie p-5 shadow-sutil lg:col-span-4">
+						<div className="flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-cor-borda/80 bg-cor-superficie p-4 shadow-sutil sm:p-5 lg:col-span-4">
 							<div>
 								<div className="flex items-center justify-between">
 									<h2 className="text-sm font-semibold text-cor-fonte-primaria">
@@ -332,8 +337,8 @@ export function PaginaHomeEmpresa() {
 
 					{/* Linha 2 do Bento Grid: Donut de Categorias + Atalhos | Timeline Semanal */}
 					<section className="grid gap-4 lg:grid-cols-12 lg:items-start">
-						<div className="space-y-4 lg:col-span-4">
-							<div className="rounded-2xl border border-cor-borda/80 bg-cor-superficie p-5 shadow-sutil">
+						<div className="min-w-0 space-y-4 lg:col-span-4">
+							<div className="rounded-2xl border border-cor-borda/80 bg-cor-superficie p-4 shadow-sutil sm:p-5">
 								<h2 className="mb-4 text-sm font-semibold text-cor-fonte-primaria">
 									Catálogo por categoria
 								</h2>
@@ -366,7 +371,7 @@ export function PaginaHomeEmpresa() {
 							</div>
 						</div>
 
-						<div className="lg:col-span-8">
+						<div className="min-w-0 lg:col-span-8">
 							<TimelineExpediente gradeSemanal={resumo.gradeSemanal} />
 						</div>
 					</section>

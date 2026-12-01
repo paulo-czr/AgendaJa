@@ -217,6 +217,7 @@ export function AbaCategorias() {
 														tamanho="pequeno"
 														variante="outline"
 														iconeEsquerda={Pencil}
+														ocultarTextoMobile
 														onClick={() => {
 															definirIdConfirmandoRemocao(null);
 															definirIdEditando(categoria.id);
@@ -230,6 +231,7 @@ export function AbaCategorias() {
 														tamanho="pequeno"
 														variante="ghost"
 														iconeEsquerda={Trash2}
+														ocultarTextoMobile
 														onClick={() => definirIdConfirmandoRemocao(categoria.id)}
 														aria-label={`Remover categoria ${categoria.nome}`}
 														className="text-cor-perigo hover:bg-cor-perigo-fundo hover:text-cor-perigo"

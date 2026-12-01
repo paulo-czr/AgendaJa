@@ -13,10 +13,10 @@ interface PropriedadesCardOrganizacao {
 
 export function CardOrganizacao({ organizacao }: PropriedadesCardOrganizacao) {
 	return (
-		<article className="flex flex-col justify-between rounded-2xl border border-cor-borda/80 bg-cor-superficie p-5 shadow-sutil">
+		<article className="flex flex-col justify-between rounded-2xl border border-cor-borda/80 bg-cor-superficie p-4 shadow-sutil sm:p-5">
 			<div>
 				<div className="flex items-start justify-between gap-3">
-					<h3 className="text-base font-semibold text-cor-fonte-primaria">
+					<h3 className="min-w-0 text-base font-semibold text-cor-fonte-primaria">
 						{organizacao.nomeFantasia}
 					</h3>
 					<span className="shrink-0 rounded-lg bg-cor-primaria-suave px-2.5 py-1 text-[11px] font-medium text-cor-primaria-escura tabular-nums">
