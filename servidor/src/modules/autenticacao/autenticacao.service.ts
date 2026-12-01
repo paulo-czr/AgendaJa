@@ -23,6 +23,7 @@ import {
 	type BancoDados,
 } from '../../database/banco-dados.module';
 import { tokensAutenticacao } from '../../database/schemas/autenticacao.schema';
+import { organizacoes } from '../../database/schemas/organizacoes.schema';
 import { usuarios } from '../../database/schemas/usuarios.schema';
 import { EmailServico } from '../../common/servicos/email/email.service';
 import type {
@@ -445,6 +446,34 @@ export class AutenticacaoServico {
 		}
 
 		return this.usuarioPublico(usuario);
+	}
+
+	async converterParaCliente(idUsuario: number): Promise<SessaoAutenticacao> {
+		const [organizacaoVinculada] = await this.banco
+			.select({ id: organizacoes.id })
+			.from(organizacoes)
+			.where(eq(organizacoes.idUsuario, idUsuario))
+			.limit(1);
+
+		if (organizacaoVinculada) {
+			throw new ConflictException(
+				'Não é possível converter para cliente pois já existe uma empresa vinculada a esta conta.',
+			);
+		}
+
+		return this.banco.transaction(async (transacao) => {
+			const [usuarioAtualizado] = await transacao
+				.update(usuarios)
+				.set({ role: 'cliente', atualizadoEm: new Date() })
+				.where(eq(usuarios.id, idUsuario))
+				.returning();
+
+			if (!usuarioAtualizado) {
+				throw new UnauthorizedException('Conta não encontrada.');
+			}
+
+			return this.criarSessao(usuarioAtualizado, transacao);
+		});
 	}
 
 	private async criarSessao(

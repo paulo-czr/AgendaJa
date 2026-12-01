@@ -2,6 +2,7 @@ import {
 	Body,
 	Controller,
 	Get,
+	Patch,
 	Post,
 	Req,
 	Res,
@@ -10,7 +11,9 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { ZodSerializerDto } from 'nestjs-zod';
 import type { Request, Response } from 'express';
+import { Papeis } from '../../common/decoradores/papeis.decorator';
 import { GuardaAutenticacao } from '../../common/guardas/guarda-autenticacao.guard';
+import { GuardaPapeis } from '../../common/guardas/guarda-papeis.guard';
 import { UsuarioAtual } from '../../common/decoradores/usuario-atual.decorator';
 import type { UsuarioAutenticado } from '../../common/tipos/usuario-autenticado.interface';
 import {
@@ -123,6 +126,20 @@ export class AutenticacaoControlador {
 	@ZodSerializerDto(UsuarioPublicoDto)
 	eu(@UsuarioAtual() usuario: UsuarioAutenticado) {
 		return this.autenticacao.buscarUsuarioAtual(usuario);
+	}
+
+	@Patch('converter-para-cliente')
+	@UseGuards(GuardaAutenticacao, GuardaPapeis)
+	@Papeis('prestador')
+	@ZodSerializerDto(RespostaSessaoDto)
+	async converterParaCliente(
+		@UsuarioAtual() usuario: UsuarioAutenticado,
+		@Res({ passthrough: true }) resposta: Response,
+	): Promise<{ usuario: UsuarioPublico }> {
+		const sessao = await this.autenticacao.converterParaCliente(usuario.id);
+		this.gravarCookies(resposta, sessao.tokenAcesso, sessao.tokenAtualizacao);
+
+		return { usuario: sessao.usuario };
 	}
 
 	private gravarCookies(
