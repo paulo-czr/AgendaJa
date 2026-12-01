@@ -18,6 +18,7 @@ import { obterMensagemErro } from '../../../lib/obter-mensagem-erro';
 import { usarAutenticacao } from '../../autenticacao/hooks/usarAutenticacao';
 import { CartaoBloqueios } from '../componentes/CartaoBloqueios';
 import { AbaCategorias } from '../componentes/AbaCategorias';
+import { FluxoOnboardingPrestador } from '../componentes/FluxoOnboardingPrestador';
 import {
 	CartaoDadosEmpresa,
 	CartaoIdentidadePublica,
@@ -131,12 +132,16 @@ export function PaginaConfiguracoes() {
 
 	const abaUrl = parametrosBusca.get('aba') as AbaConfiguracoes | null;
 	const abaAtiva: AbaConfiguracoes =
-		abaUrl === 'atendimento' || abaUrl === 'bloqueios' || abaUrl === 'categorias'
+		abaUrl === 'atendimento' ||
+			(!cadastrando && (abaUrl === 'bloqueios' || abaUrl === 'categorias'))
 			? abaUrl
 			: 'empresa';
 
 	const mudarAba = useCallback(
 		(novaAba: AbaConfiguracoes) => {
+			if (cadastrando && (novaAba === 'bloqueios' || novaAba === 'categorias')) {
+				return;
+			}
 			definirParametrosBusca(
 				(ant) => {
 					const proximos = new URLSearchParams(ant);
@@ -146,7 +151,7 @@ export function PaginaConfiguracoes() {
 				{ replace: true },
 			);
 		},
-		[definirParametrosBusca],
+		[cadastrando, definirParametrosBusca],
 	);
 
 	const possuiAlteracoes = useMemo(
@@ -323,6 +328,7 @@ export function PaginaConfiguracoes() {
 		{
 			id: 'bloqueios',
 			label: 'Bloqueios na agenda',
+			disabled: cadastrando,
 			badge:
 				organizacao && agenda.bloqueios.length > 0 ? (
 					<span className="rounded-full bg-cor-primaria-suave px-1.5 py-0.5 text-[10px] font-semibold text-cor-primaria-escura">
@@ -333,6 +339,7 @@ export function PaginaConfiguracoes() {
 		{
 			id: 'categorias',
 			label: 'Categorias',
+			disabled: cadastrando,
 		},
 	];
 
@@ -357,6 +364,15 @@ export function PaginaConfiguracoes() {
 		</div>
 	);
 
+	function iniciarPreenchimentoEmpresa(): void {
+		if (abaAtiva !== 'empresa') {
+			mudarAba('empresa');
+		}
+		window.setTimeout(() => {
+			document.getElementById('nome-empresa')?.focus();
+		}, 60);
+	}
+
 	return (
 		<LayoutPainel
 			itemAtivo="configuracoes"
@@ -377,6 +393,7 @@ export function PaginaConfiguracoes() {
 					(organizacao ? 'Endereço não informado' : 'Cadastro pendente'),
 			}}
 			acao={abaAtiva === 'categorias' ? undefined : acaoCabecalho}
+			navegacaoBloqueada={cadastrando}
 			aoSair={encerrarSessao}
 			saindo={sair.isPending}
 		>
@@ -396,10 +413,6 @@ export function PaginaConfiguracoes() {
 				<>
 					{cadastrando && (
 						<div className="mb-6 flex items-start gap-3 rounded-2xl border border-cor-primaria/30 bg-cor-primaria-suave px-5 py-4 text-[13px] text-cor-primaria-escura">
-							<span
-								aria-hidden="true"
-								className="mt-1.5 size-2 shrink-0 rounded-full bg-cor-primaria"
-							/>
 							<p>
 								Preencha os dados da empresa e o expediente abaixo para liberar os
 								agendamentos e as demais áreas do AgendaJá.
@@ -408,6 +421,10 @@ export function PaginaConfiguracoes() {
 					)}
 
 					{/* Barra de navegação em pílula (PillNav) com scroll horizontal suave */}
+					<FluxoOnboardingPrestador
+						abertoInicialmente={cadastrando && usuario?.role === 'prestador'}
+						aoConcluirParaEmpresa={iniciarPreenchimentoEmpresa}
+					/>
 					<div className="-mx-5 mb-4 px-5 sm:mx-0 sm:px-0">
 						<PillNav<AbaConfiguracoes>
 							items={itensAbas}

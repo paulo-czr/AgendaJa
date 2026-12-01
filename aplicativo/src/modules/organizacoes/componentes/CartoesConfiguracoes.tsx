@@ -452,6 +452,45 @@ export function CartaoRegrasAtendimento({
 					/>
 				</div>
 			</div>
+
+			{/* Preferência de relatório pós-conclusão */}
+			<div className="mt-4 flex items-center justify-between gap-4 border-t border-cor-borda/70 pt-3.5">
+				<div className="min-w-0">
+					<p className="text-xs font-medium text-cor-fonte-primaria">
+						Perguntar se deseja preencher relatório ao concluir um serviço
+					</p>
+					<p className="mt-0.5 text-[11px] text-cor-fonte-secundaria">
+						Exibe um modal após concluir o atendimento para registrar observações técnicas.
+					</p>
+				</div>
+				<button
+					id="exibir-modal-relatorio"
+					type="button"
+					role="switch"
+					aria-checked={formulario.exibirModalRelatorioAoConcluir}
+					aria-label="Perguntar se deseja preencher relatório ao concluir um serviço"
+					onClick={() =>
+						alterar(
+							'exibirModalRelatorioAoConcluir',
+							!formulario.exibirModalRelatorioAoConcluir,
+						)
+					}
+					className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cor-primaria [touch-action:manipulation] ${
+						formulario.exibirModalRelatorioAoConcluir
+							? 'bg-cor-primaria'
+							: 'bg-cor-borda'
+					}`}
+				>
+					<span
+						aria-hidden="true"
+						className={`pointer-events-none inline-block size-5 rounded-full bg-cor-superficie shadow-sm transition-transform ${
+							formulario.exibirModalRelatorioAoConcluir
+								? 'translate-x-5'
+								: 'translate-x-0'
+						}`}
+					/>
+				</button>
+			</div>
 		</CartaoConfiguracao>
 	);
 }
@@ -475,6 +514,7 @@ export function CartaoSobreDisponibilidade({
 		endereco: '',
 		capacidadeSimultanea: String(capacidade ?? 1),
 		duracaoPadraoMinutos: 30,
+		exibirModalRelatorioAoConcluir: true,
 		diasAtivos: [1, 2, 3, 4, 5],
 		horarioAbertura: '08:00',
 		horarioFechamento: '18:00',

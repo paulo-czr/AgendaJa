@@ -60,6 +60,8 @@ interface PropriedadesLayoutPainel {
 	empresa: { nome: string; detalhe: string };
 	/** Ação principal ao lado do título (ex.: "Salvar alterações"). */
 	acao?: ReactNode;
+	/** Bloqueia navegação para outras áreas enquanto o cadastro inicial não for concluído. */
+	navegacaoBloqueada?: boolean;
 	aoSair: () => void;
 	saindo?: boolean;
 	children: ReactNode;
@@ -75,6 +77,7 @@ export function LayoutPainel({
 	descricao,
 	empresa,
 	acao,
+	navegacaoBloqueada = false,
 	aoSair,
 	saindo = false,
 	children,
@@ -85,9 +88,15 @@ export function LayoutPainel({
 		<div className="min-h-screen bg-cor-fundo">
 			{/* Menu lateral (desktop) */}
 			<aside className="fixed inset-y-0 left-0 hidden w-56 flex-col bg-cor-secundaria px-4 pb-8 pt-[30px] lg:flex">
-				<Link to="/" aria-label="AgendaJá — página inicial" className="px-2">
-					<Logo variante="claro" />
-				</Link>
+				{navegacaoBloqueada ? (
+					<span className="px-2" aria-label="AgendaJá">
+						<Logo variante="claro" />
+					</span>
+				) : (
+					<Link to="/" aria-label="AgendaJá — página inicial" className="px-2">
+						<Logo variante="claro" />
+					</Link>
+				)}
 
 				<p className="mt-11 px-2 text-[10px] font-semibold uppercase tracking-[0.04em] text-cor-fonte-invertida-mutada">
 					Espaço da empresa
@@ -131,12 +140,17 @@ export function LayoutPainel({
 								: 'font-medium text-cor-fonte-invertida'
 						}`;
 
-						if (!item.rota) {
+						if (!item.rota || (navegacaoBloqueada && item.nome !== 'configuracoes')) {
 							return (
 								<span
 									key={item.nome}
-									className={`${classes} cursor-not-allowed opacity-60`}
+									className={`${classes} cursor-not-allowed opacity-45`}
 									aria-disabled="true"
+									title={
+										!item.rota
+											? 'Em breve'
+											: 'Conclua o cadastro da empresa para acessar'
+									}
 								>
 									{conteudo}
 								</span>
@@ -256,13 +270,17 @@ export function LayoutPainel({
 						</>
 					);
 
-					if (!item.rota) {
+					if (!item.rota || (navegacaoBloqueada && item.nome !== 'configuracoes')) {
 						return (
 							<span
 								key={item.nome}
-								className="flex flex-col items-center justify-center opacity-40"
+								className="flex cursor-not-allowed flex-col items-center justify-center opacity-40"
 								aria-disabled="true"
-								title="Em breve"
+								title={
+									!item.rota
+										? 'Em breve'
+										: 'Conclua o cadastro da empresa para acessar'
+								}
 							>
 								{conteudo}
 							</span>

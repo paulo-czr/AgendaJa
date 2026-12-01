@@ -24,6 +24,7 @@ export interface FormularioConfiguracoes {
 	endereco: string;
 	capacidadeSimultanea: string;
 	duracaoPadraoMinutos: number;
+	exibirModalRelatorioAoConcluir: boolean;
 	diasAtivos: number[];
 	horarioAbertura: string;
 	horarioFechamento: string;
@@ -46,6 +47,7 @@ export const ID_CAMPO_FORMULARIO: Record<
 	endereco: 'endereco-empresa',
 	capacidadeSimultanea: 'capacidade-empresa',
 	duracaoPadraoMinutos: 'duracao-padrao',
+	exibirModalRelatorioAoConcluir: 'exibir-modal-relatorio',
 	diasAtivos: 'grupo-dias-atendimento',
 	horarioAbertura: 'horario-abertura',
 	horarioFechamento: 'horario-encerramento',
@@ -63,6 +65,7 @@ export function criarFormularioInicial(
 		endereco: '',
 		capacidadeSimultanea: '1',
 		duracaoPadraoMinutos: 30,
+		exibirModalRelatorioAoConcluir: true,
 		diasAtivos: [1, 2, 3, 4, 5],
 		horarioAbertura: '08:00',
 		horarioFechamento: '18:00',
@@ -91,6 +94,7 @@ export function formularioDaApi(
 		endereco: organizacao.endereco ?? '',
 		capacidadeSimultanea: String(organizacao.capacidadeSimultanea),
 		duracaoPadraoMinutos: organizacao.duracaoPadraoMinutos,
+		exibirModalRelatorioAoConcluir: organizacao.exibirModalRelatorioAoConcluir,
 		diasAtivos: grade.filter((dia) => dia.ativo).map((dia) => dia.diaSemana),
 		horarioAbertura: referencia?.horarioAbertura ?? '08:00',
 		horarioFechamento: referencia?.horarioFechamento ?? '18:00',
@@ -108,6 +112,7 @@ export function dadosOrganizacao(
 		endereco: formulario.endereco.trim() || null,
 		capacidadeSimultanea: Number(formulario.capacidadeSimultanea),
 		duracaoPadraoMinutos: formulario.duracaoPadraoMinutos,
+		exibirModalRelatorioAoConcluir: formulario.exibirModalRelatorioAoConcluir,
 	};
 }
 

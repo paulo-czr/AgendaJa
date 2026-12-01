@@ -9,6 +9,7 @@ export const organizacaoPublicaSchema = z.object({
 	endereco: z.string().nullable(),
 	capacidadeSimultanea: z.number().int().positive(),
 	duracaoPadraoMinutos: z.number().int().positive(),
+	exibirModalRelatorioAoConcluir: z.boolean(),
 });
 
 export class OrganizacaoPublicaDto extends createZodDto(
