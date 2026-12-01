@@ -28,6 +28,7 @@ export function usarAgendaEmpresa(data: string, habilitado = true) {
 		void clienteConsultas.invalidateQueries({ queryKey: ['horarios'] });
 		void clienteConsultas.invalidateQueries({ queryKey: CHAVE_CLIENTES });
 		void clienteConsultas.invalidateQueries({ queryKey: ['cliente'] });
+		void clienteConsultas.invalidateQueries({ queryKey: ['resumo-empresa'] });
 	}
 
 	const alterarStatus = useMutation({
@@ -38,6 +39,10 @@ export function usarAgendaEmpresa(data: string, habilitado = true) {
 			id: number;
 			status: Exclude<StatusAgendamento, 'pendente'>;
 		}) => agendamentosServico.alterarStatus(id, status),
+		onSuccess: invalidar,
+	});
+	const concluir = useMutation({
+		mutationFn: (id: number) => agendamentosServico.concluir(id),
 		onSuccess: invalidar,
 	});
 	const agendar = useMutation({
@@ -52,6 +57,7 @@ export function usarAgendaEmpresa(data: string, habilitado = true) {
 		erro: consulta.error,
 		recarregar: consulta.refetch,
 		alterarStatus,
+		concluir,
 		agendar,
 	};
 }

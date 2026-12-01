@@ -1,5 +1,4 @@
 import {
-	AlertTriangle,
 	Briefcase,
 	BriefcaseBusinessIcon,
 	CalendarClock,
@@ -9,6 +8,7 @@ import {
 	Copy,
 	ExternalLink,
 	MessageCircle,
+	Plus,
 	Star,
 	Tags,
 } from 'lucide-react';
@@ -174,35 +174,69 @@ export function PaginaHomeEmpresa() {
 				</div>
 			) : (
 				<div className="space-y-6">
-					{/* Checklist de Ativação */}
+					{/* Prontidão da vitrine  */}
 					{precisaAtivacao && (
-						<section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cor-alerta/30 bg-cor-alerta-fundo/60 px-4 py-3.5 sm:gap-4 sm:px-5 sm:py-4">
-							<div className="flex min-w-0 items-start gap-3">
-								<span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-cor-superficie text-cor-alerta">
-									<AlertTriangle className="size-4" strokeWidth={1.75} />
-								</span>
-								<div className="min-w-0">
-									<h2 className="text-sm font-semibold text-cor-fonte-primaria">
-										Complete a ativação da sua empresa
-									</h2>
-									<p className="mt-0.5 text-xs text-cor-fonte-secundaria">
-										{!resumo.agendaConfigurada
-											? 'Defina seus dias e horários de atendimento para liberar agendamentos.'
-											: 'Cadastre pelo menos um serviço ativo para exibir sua vitrine pública.'}
-									</p>
+						<section
+							aria-label="Próximos passos para liberar a vitrine"
+							className="flex flex-col justify-between gap-4 rounded-2xl border border-cor-borda/80 border-l-4 border-l-cor-primaria bg-cor-superficie px-4 py-4 shadow-sutil sm:flex-row sm:items-center sm:px-5"
+						>
+							<div className="min-w-0">
+								<h2 className="text-sm font-semibold text-cor-fonte-primaria">
+									{!resumo.agendaConfigurada
+										? 'Defina seus horários para liberar agendamentos'
+										: 'Adicione um serviço ativo para publicar sua vitrine'}
+								</h2>
+								<div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-medium">
+									<span
+										className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 ${resumo.agendaConfigurada
+											? 'bg-cor-primaria-suave text-cor-primaria-escura'
+											: 'bg-cor-fundo text-cor-fonte-primaria'
+											}`}
+									>
+										<span
+											aria-hidden="true"
+											className={`size-1.5 rounded-full ${resumo.agendaConfigurada
+												? 'bg-cor-primaria'
+												: 'bg-cor-secundaria'
+												}`}
+										/>
+										1. Expediente
+									</span>
+									<span
+										className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 ${resumo.totalServicosAtivos > 0
+											? 'bg-cor-primaria-suave text-cor-primaria-escura'
+											: 'bg-cor-fundo text-cor-fonte-secundaria'
+											}`}
+									>
+										<span
+											aria-hidden="true"
+											className={`size-1.5 rounded-full ${resumo.totalServicosAtivos > 0
+												? 'bg-cor-primaria'
+												: 'bg-cor-fonte-secundaria/40'
+												}`}
+										/>
+										2. Primeiro serviço
+									</span>
 								</div>
 							</div>
+
 							<Link
 								to={
 									!resumo.agendaConfigurada
 										? '/configuracoes?aba=atendimento'
 										: '/servicos'
 								}
+								className="shrink-0"
 							>
-								<Botao variante="secundario" tamanho="pequeno">
+								<Botao
+									variante="primario"
+									tamanho="pequeno"
+									iconeEsquerda={Plus}
+									className="h-9 w-full sm:w-auto"
+								>
 									{!resumo.agendaConfigurada
-										? 'Configurar horários'
-										: 'Cadastrar serviço'}
+										? 'Definir horários'
+										: 'Adicionar serviço'}
 								</Botao>
 							</Link>
 						</section>

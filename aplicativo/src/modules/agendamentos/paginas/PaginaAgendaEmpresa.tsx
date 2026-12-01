@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
 	Check,
-	CheckCheck,
+	CheckCircle2,
 	ChevronLeft,
 	ChevronRight,
 	Plus,
@@ -30,6 +30,7 @@ import type { ClienteResumo } from '../../clientes/servicos/clientesServico';
 import { usarOrganizacao } from '../../organizacoes/hooks/usarOrganizacao';
 import { EtiquetaStatus } from '../componentes/EtiquetaStatus';
 import { FormularioAgendamento } from '../componentes/FormularioAgendamento';
+import { ModalConfirmarRelatorioPosConclusao } from '../componentes/ModalConfirmarRelatorioPosConclusao';
 import { usarAgendaEmpresa } from '../hooks/usarAgendamentos';
 import type { AgendamentoEmpresa } from '../servicos/agendamentosServico';
 
@@ -45,11 +46,19 @@ export function PaginaAgendaEmpresa() {
 	const dataParametro = parametros.get('data') ?? '';
 	const data = DATA_VALIDA.test(dataParametro) ? dataParametro : hoje;
 
-	const { agendamentos, carregando, atualizando, erro, recarregar, alterarStatus } =
-		usarAgendaEmpresa(data, Boolean(organizacao));
+	const {
+		agendamentos,
+		carregando,
+		atualizando,
+		erro,
+		recarregar,
+		alterarStatus,
+		concluir,
+	} = usarAgendaEmpresa(data, Boolean(organizacao));
 
 	const [novoAberto, definirNovoAberto] = useState(false);
 	const [paraCancelar, definirParaCancelar] = useState<AgendamentoEmpresa | null>(null);
+	const [paraRelatorio, definirParaRelatorio] = useState<AgendamentoEmpresa | null>(null);
 	const [idFicha, definirIdFicha] = useState<number | null>(null);
 	const [clienteEmEdicao, definirClienteEmEdicao] = useState<ClienteResumo | null>(null);
 	const [agendarPara, definirAgendarPara] = useState<number | null>(null);
@@ -71,13 +80,12 @@ export function PaginaAgendaEmpresa() {
 
 	async function mudarStatus(
 		agendamento: AgendamentoEmpresa,
-		status: 'confirmado' | 'concluido' | 'cancelado',
+		status: 'confirmado' | 'cancelado',
 	): Promise<void> {
 		try {
 			await alterarStatus.mutateAsync({ id: agendamento.id, status });
 			const mensagens = {
 				confirmado: 'Agendamento confirmado',
-				concluido: 'Atendimento concluído',
 				cancelado: 'Agendamento cancelado',
 			};
 			notificar.sucesso({
@@ -90,11 +98,24 @@ export function PaginaAgendaEmpresa() {
 		}
 	}
 
+	async function concluirAtendimento(agendamento: AgendamentoEmpresa): Promise<void> {
+		try {
+			const atualizado = await concluir.mutateAsync(agendamento.id);
+			notificar.sucesso({
+				titulo: 'Atendimento concluído',
+				mensagem: `${agendamento.cliente.nome} · vaga liberada na agenda`,
+			});
+			if (organizacao?.exibirModalRelatorioAoConcluir !== false) {
+				definirParaRelatorio(atualizado);
+			}
+		} catch (falha) {
+			notificar.erro(obterMensagemErro(falha));
+		}
+	}
+
 	function encerrarSessao(): void {
 		sair.mutate(undefined, { onSuccess: () => navegar('/entrar', { replace: true }) });
 	}
-
-	const agora = Date.now();
 
 	return (
 		<LayoutPainel
@@ -216,7 +237,6 @@ export function PaginaAgendaEmpresa() {
 				<ol className={`space-y-3 transition-opacity ${atualizando ? 'opacity-70' : ''}`}>
 					{agendamentos.map((agendamento, indice) => {
 						const encerrado = agendamento.status === 'cancelado' || agendamento.status === 'concluido';
-						const jaComecou = new Date(agendamento.dataHoraInicio).getTime() <= agora;
 						return (
 							<motion.li
 								key={agendamento.id}
@@ -269,28 +289,29 @@ export function PaginaAgendaEmpresa() {
 													variante="primario"
 													tamanho="pequeno"
 													iconeEsquerda={Check}
-													disabled={alterarStatus.isPending}
+													disabled={alterarStatus.isPending || concluir.isPending}
 													onClick={() => void mudarStatus(agendamento, 'confirmado')}
 												>
 													Confirmar
 												</Botao>
 											)}
-											{agendamento.status === 'confirmado' && jaComecou && (
-												<Botao
-													variante="secundario"
-													tamanho="pequeno"
-													iconeEsquerda={CheckCheck}
-													disabled={alterarStatus.isPending}
-													onClick={() => void mudarStatus(agendamento, 'concluido')}
-												>
-													Concluir
-												</Botao>
-											)}
+											<Botao
+												variante="secundario"
+												tamanho="pequeno"
+												iconeEsquerda={CheckCircle2}
+												ocultarTextoMobile
+												carregando={concluir.isPending && concluir.variables === agendamento.id}
+												disabled={alterarStatus.isPending || concluir.isPending}
+												onClick={() => void concluirAtendimento(agendamento)}
+											>
+												Concluir
+											</Botao>
 											<Botao
 												variante="ghost"
 												tamanho="pequeno"
 												iconeEsquerda={X}
-												disabled={alterarStatus.isPending}
+												ocultarTextoMobile
+												disabled={alterarStatus.isPending || concluir.isPending}
 												onClick={() => definirParaCancelar(agendamento)}
 												aria-label={`Cancelar agendamento de ${agendamento.cliente.nome}`}
 											>
@@ -331,6 +352,10 @@ export function PaginaAgendaEmpresa() {
 				aberto={clienteEmEdicao !== null}
 				cliente={clienteEmEdicao}
 				aoFechar={() => definirClienteEmEdicao(null)}
+			/>
+			<ModalConfirmarRelatorioPosConclusao
+				agendamento={paraRelatorio}
+				aoFechar={() => definirParaRelatorio(null)}
 			/>
 			<DialogoConfirmacao
 				aberto={paraCancelar !== null}

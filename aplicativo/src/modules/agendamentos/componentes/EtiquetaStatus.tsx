@@ -14,8 +14,8 @@ const ESTILOS: Record<StatusAgendamento, { fundo: string; ponto: string }> = {
 		ponto: 'bg-cor-primaria',
 	},
 	concluido: {
-		fundo: 'bg-cor-superficie-neutra text-cor-fonte-primaria',
-		ponto: 'bg-cor-fonte-secundaria',
+		fundo: 'bg-cor-primaria-suave text-cor-primaria-escura',
+		ponto: 'bg-cor-primaria',
 	},
 	cancelado: { fundo: 'bg-cor-perigo-fundo text-cor-perigo', ponto: 'bg-cor-perigo' },
 };

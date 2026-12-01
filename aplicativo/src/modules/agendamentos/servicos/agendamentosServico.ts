@@ -76,6 +76,13 @@ export const agendamentosServico = {
 		return resposta.data;
 	},
 
+	async concluir(id: number): Promise<AgendamentoEmpresa> {
+		const resposta = await clienteHttp.patch<AgendamentoEmpresa>(
+			`/agendamentos/${id}/concluir`,
+		);
+		return resposta.data;
+	},
+
 	// Cliente
 	async horariosPublicos(idServico: number, data: string): Promise<HorariosLivres> {
 		const resposta = await clienteHttp.get<HorariosLivres>(
