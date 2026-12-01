@@ -100,6 +100,7 @@ export const criarOrganizacaoSchema = z.object({
 	endereco: enderecoSchema,
 	capacidadeSimultanea: capacidadeSimultaneaSchema.default(1),
 	duracaoPadraoMinutos: duracaoPadraoSchema.default(30),
+	exibirModalRelatorioAoConcluir: z.boolean().default(true),
 });
 
 export class CriarOrganizacaoDto extends createZodDto(criarOrganizacaoSchema) {}

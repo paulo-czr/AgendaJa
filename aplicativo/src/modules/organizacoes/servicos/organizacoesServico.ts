@@ -8,6 +8,7 @@ export interface Organizacao {
 	endereco: string | null;
 	capacidadeSimultanea: number;
 	duracaoPadraoMinutos: number;
+	exibirModalRelatorioAoConcluir: boolean;
 }
 
 export interface DadosOrganizacao {
@@ -16,6 +17,7 @@ export interface DadosOrganizacao {
 	endereco: string | null;
 	capacidadeSimultanea: number;
 	duracaoPadraoMinutos: number;
+	exibirModalRelatorioAoConcluir?: boolean;
 }
 
 export interface DadosCadastroOrganizacao extends DadosOrganizacao {

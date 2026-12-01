@@ -28,6 +28,7 @@ export interface OrganizacaoPublica {
 	endereco: string | null;
 	capacidadeSimultanea: number;
 	duracaoPadraoMinutos: number;
+	exibirModalRelatorioAoConcluir: boolean;
 }
 
 export interface ServicoDestaquePublico {
@@ -388,6 +389,8 @@ export class OrganizacoesServico {
 			endereco: organizacao.endereco,
 			capacidadeSimultanea: organizacao.capacidadeSimultanea,
 			duracaoPadraoMinutos: organizacao.duracaoPadraoMinutos,
+			exibirModalRelatorioAoConcluir:
+				organizacao.exibirModalRelatorioAoConcluir,
 		};
 	}
 
