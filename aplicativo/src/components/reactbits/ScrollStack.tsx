@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { Children, Fragment, isValidElement, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
@@ -72,7 +72,7 @@ const CARD_SHADOW = [
 
 export const ScrollStackItem = ({ children, itemClassName = '', style }: ScrollStackItemProps) => (
   <div
-    className={`relative box-border h-80 w-full origin-top rounded-[28px] p-10 [background:light-dark(#ffffff,#18181b)] [color:light-dark(#18181b,#fafafa)] will-change-transform ${itemClassName}`.trim()}
+    className={`relative box-border h-80 w-full origin-top rounded-[28px] p-10 [backface-visibility:hidden] [background:light-dark(#ffffff,#18181b)] [color:light-dark(#18181b,#fafafa)] will-change-transform ${itemClassName}`.trim()}
     style={{ boxShadow: CARD_SHADOW, ...style }}
   >
     {children}
@@ -151,8 +151,10 @@ const ScrollStack = ({
     let reach = 0;
 
     const readScroll = () => (windowed ? window.scrollY : root.scrollTop);
+    const readViewportHeight = () =>
+      windowed ? (window.visualViewport?.height ?? window.innerHeight) : root.clientHeight;
     const maxScroll = () =>
-      windowed ? document.documentElement.scrollHeight - window.innerHeight : root.scrollHeight - root.clientHeight;
+      windowed ? document.documentElement.scrollHeight - readViewportHeight() : root.scrollHeight - root.clientHeight;
     const writeScroll = (value: number) => {
       written = value;
       target.scrollTo({ top: value, behavior: 'instant' });
@@ -173,7 +175,7 @@ const ScrollStack = ({
       );
       if (!settings || !slots.length) return;
 
-      const viewHeight = windowed ? window.innerHeight : root.clientHeight;
+      const viewHeight = readViewportHeight();
       const viewTop = windowed ? 0 : root.getBoundingClientRect().top + root.clientTop;
       const stackTop = resolveOffset(settings.stackPosition, viewHeight);
       const offset = settings.itemStackDistance;
@@ -329,15 +331,25 @@ const ScrollStack = ({
       settleSoon();
     };
 
+    const onTouchMove = () => {
+      schedule();
+    };
+
     const observer = new ResizeObserver(schedule);
     observer.observe(root);
     observer.observe(inner);
     target.addEventListener('scroll', onScroll, { passive: true });
     target.addEventListener('wheel', onWheel, { passive: false });
+    target.addEventListener('touchstart', onPress, { passive: true });
+    target.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onRelease, { passive: true });
+    window.addEventListener('touchcancel', onRelease, { passive: true });
     target.addEventListener('pointerdown', onPress, { passive: true });
     window.addEventListener('pointerup', onRelease, { passive: true });
     window.addEventListener('pointercancel', onRelease, { passive: true });
     window.addEventListener('resize', schedule);
+    window.visualViewport?.addEventListener('resize', schedule);
+    window.visualViewport?.addEventListener('scroll', schedule);
     scheduleRef.current = schedule;
     update();
 
@@ -348,10 +360,16 @@ const ScrollStack = ({
       observer.disconnect();
       target.removeEventListener('scroll', onScroll);
       target.removeEventListener('wheel', onWheel);
+      target.removeEventListener('touchstart', onPress);
+      target.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onRelease);
+      window.removeEventListener('touchcancel', onRelease);
       target.removeEventListener('pointerdown', onPress);
       window.removeEventListener('pointerup', onRelease);
       window.removeEventListener('pointercancel', onRelease);
       window.removeEventListener('resize', schedule);
+      window.visualViewport?.removeEventListener('resize', schedule);
+      window.visualViewport?.removeEventListener('scroll', schedule);
       scheduleRef.current = null;
     };
   }, [useWindowScroll]);
@@ -359,9 +377,9 @@ const ScrollStack = ({
   return (
     <div
       ref={rootRef}
-      className={`relative w-full ${useWindowScroll ? '' : 'h-full overflow-x-hidden overflow-y-auto'} ${className}`.trim()}
+      className={`relative w-full touch-pan-y ${useWindowScroll ? '' : 'h-full overflow-x-hidden overflow-y-auto'} ${className}`.trim()}
     >
-      <div ref={innerRef} className="relative px-[clamp(1rem,6%,5rem)]">
+      <div ref={innerRef} className="relative">
         {items.map((child, index) => {
           const gap = itemDistance - (items.length - index) * itemStackDistance;
           return (
