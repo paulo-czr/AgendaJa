@@ -8,6 +8,7 @@ import { AutenticacaoModule } from './modules/autenticacao/autenticacao.module';
 import { ClientesModule } from './modules/clientes/clientes.module';
 import { ConfiguracoesAgendaModule } from './modules/configuracoes-agenda/configuracoes-agenda.module';
 import { OrganizacoesModule } from './modules/organizacoes/organizacoes.module';
+import { RelatoriosModule } from './modules/relatorios/relatorios.module';
 import { ServicosModule } from './modules/servicos/servicos.module';
 
 @Module({
@@ -24,6 +25,7 @@ import { ServicosModule } from './modules/servicos/servicos.module';
 		ServicosModule,
 		ClientesModule,
 		AgendamentosModule,
+		RelatoriosModule,
 	],
 })
 export class AppModule {}
