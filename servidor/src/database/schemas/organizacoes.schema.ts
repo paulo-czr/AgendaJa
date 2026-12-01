@@ -4,6 +4,7 @@ import {
 	varchar,
 	text,
 	integer,
+	boolean,
 	timestamp,
 	uniqueIndex,
 } from 'drizzle-orm/pg-core';
@@ -28,6 +29,10 @@ export const organizacoes = pgTable('organizacoes', {
 	capacidadeSimultanea: integer('capacidade_simultanea').default(1).notNull(),
 	// Duração sugerida ao cadastrar serviços (15, 30, 45, 60, 90 ou 120 minutos).
 	duracaoPadraoMinutos: integer('duracao_padrao_minutos').default(30).notNull(),
+	// Preferência para exibir o modal de convite ao relatório ao concluir um serviço.
+	exibirModalRelatorioAoConcluir: boolean('exibir_modal_relatorio_ao_concluir')
+		.default(true)
+		.notNull(),
 	criadoEm: timestamp('criado_em', { withTimezone: true })
 		.defaultNow()
 		.notNull(),

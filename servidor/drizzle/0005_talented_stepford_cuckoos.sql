@@ -1,0 +1,2 @@
+ALTER TABLE "organizacoes" ADD COLUMN "exibir_modal_relatorio_ao_concluir" boolean DEFAULT true NOT NULL;--> statement-breakpoint
+ALTER TABLE "agendamentos" ADD COLUMN "concluido_em" timestamp with time zone;
