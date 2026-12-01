@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { DialogoConfirmacao } from '../../../components/DialogoConfirmacao';
 import { notificar } from '../../../lib/notificacoes';
 import { obterMensagemErro } from '../../../lib/obter-mensagem-erro';
 import { AcaoFormulario } from '../componentes/AcaoFormulario';
@@ -14,21 +15,34 @@ export function PaginaCadastro() {
 	const [senha, definirSenha] = useState('');
 	const [telefone, definirTelefone] = useState('');
 	const [role, definirRole] = useState<PapelUsuario>('cliente');
+	const [confirmandoCliente, definirConfirmandoCliente] = useState(false);
 	const autenticacao = usarAutenticacao();
 	const navegar = useNavigate();
 
-	function enviarFormulario(evento: FormEvent<HTMLFormElement>): void {
-		evento.preventDefault();
+	function executarCadastro(): void {
 		autenticacao.cadastrar.mutate(
 			{ nome, email, senha, telefone, role },
 			{
 				onSuccess: (resposta) => {
+					definirConfirmandoCliente(false);
 					notificar.sucesso(resposta.mensagem);
 					navegar('/verificar-email', { replace: true });
 				},
-				onError: (falha) => notificar.erro(obterMensagemErro(falha)),
+				onError: (falha) => {
+					definirConfirmandoCliente(false);
+					notificar.erro(obterMensagemErro(falha));
+				},
 			},
 		);
+	}
+
+	function enviarFormulario(evento: FormEvent<HTMLFormElement>): void {
+		evento.preventDefault();
+		if (role === 'cliente') {
+			definirConfirmandoCliente(true);
+			return;
+		}
+		executarCadastro();
 	}
 
 	return (
@@ -115,6 +129,28 @@ export function PaginaCadastro() {
 					Entrar
 				</Link>
 			</p>
+			<DialogoConfirmacao
+				aberto={confirmandoCliente}
+				titulo="Deseja prosseguir como cliente?"
+				textoConfirmar="Sim, criar como cliente"
+				textoCancelar="Alterar tipo de conta"
+				variante="primario"
+				carregando={autenticacao.cadastrar.isPending}
+				aoConfirmar={executarCadastro}
+				aoCancelar={() => {
+					definirConfirmandoCliente(false);
+					window.setTimeout(() => document.getElementById('role')?.focus(), 50);
+				}}
+			>
+				Contas de{' '}
+				<strong className="font-semibold text-cor-fonte-primaria">cliente</strong>{' '}
+				são usadas para buscar empresas e agendar horários. Se você deseja
+				cadastrar um estabelecimento para oferecer serviços, selecione{' '}
+				<strong className="font-semibold text-cor-fonte-primaria">
+					Prestador
+				</strong>
+				.
+			</DialogoConfirmacao>
 		</CartaoAutenticacao>
 	);
 }

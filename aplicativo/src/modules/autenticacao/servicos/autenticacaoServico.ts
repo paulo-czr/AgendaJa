@@ -89,4 +89,11 @@ export const autenticacaoServico = {
 		);
 		return resposta.data;
 	},
+
+	async converterParaCliente(): Promise<UsuarioPublico> {
+		const resposta = await clienteHttp.patch<RespostaSessao>(
+			'/autenticacao/converter-para-cliente',
+		);
+		return resposta.data.usuario;
+	},
 };

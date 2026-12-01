@@ -172,4 +172,69 @@ describe('serviço de autenticação', () => {
 			}),
 		).rejects.toBeInstanceOf(BadRequestException);
 	});
+
+	it('converte prestador sem organização vinculada para cliente e reemite sessão', async () => {
+		const returning = jest.fn().mockResolvedValue([
+			{
+				id: 7,
+				nome: 'Prestador Exemplo',
+				email: 'prestador@example.com',
+				telefone: '11999999999',
+				role: 'cliente',
+			},
+		]);
+		const whereUpdate = jest.fn().mockReturnValue({ returning });
+		const set = jest.fn().mockReturnValue({ where: whereUpdate });
+		const update = jest.fn().mockReturnValue({ set });
+		const inserirTransacao = jest.fn().mockReturnValue({ values: valoresInsercao });
+
+		const transacao = {
+			update,
+			insert: inserirTransacao,
+		};
+
+		const banco = {
+			select: jest.fn().mockReturnValue(criarConsulta([])),
+			transaction: jest.fn(
+				(operacao: (tx: unknown) => Promise<unknown>) => operacao(transacao),
+			),
+		} as unknown as BancoDados;
+
+		const configuracao = {
+			getOrThrow: jest
+				.fn()
+				.mockReturnValue('segredo-de-teste-com-mais-de-32-caracteres'),
+		} as unknown as ConfigService;
+		const email = {
+			enviarVerificacao: jest.fn(),
+			enviarRecuperacao: jest.fn(),
+		} as unknown as EmailServico;
+
+		servico = new AutenticacaoServico(
+			banco,
+			jwt as JwtService,
+			configuracao,
+			email,
+		);
+
+		const sessao = await servico.converterParaCliente(7);
+
+		expect(set).toHaveBeenCalledWith(
+			expect.objectContaining({ role: 'cliente' }),
+		);
+		expect(sessao.usuario.role).toBe('cliente');
+		expect(sessao.tokenAcesso).toBe('acesso');
+		expect(sessao.tokenAtualizacao).toBe('atualizacao');
+		expect(valoresInsercao).toHaveBeenCalledWith(
+			expect.objectContaining({ idUsuario: 7, tipo: 'refresh_token' }),
+		);
+	});
+
+	it('bloqueia conversão para cliente com ConflictException quando já existe organização', async () => {
+		selecionar.mockReturnValue(criarConsulta([{ id: 42 }]));
+
+		await expect(servico.converterParaCliente(7)).rejects.toBeInstanceOf(
+			ConflictException,
+		);
+	});
 });

@@ -57,6 +57,13 @@ export function usarAutenticacao() {
 			senha: string;
 		}) => autenticacaoServico.redefinirSenha(token, senha),
 	});
+	const converterParaCliente = useMutation({
+		mutationFn: autenticacaoServico.converterParaCliente,
+		onSuccess: (usuario) => {
+			clienteConsultas.setQueryData(CHAVE_USUARIO_ATUAL, usuario);
+			void clienteConsultas.invalidateQueries({ queryKey: CHAVE_USUARIO_ATUAL });
+		},
+	});
 
 	return {
 		usuario: usuarioAtual.data ?? null,
@@ -69,5 +76,6 @@ export function usarAutenticacao() {
 		reenviarVerificacao,
 		solicitarRecuperacaoSenha,
 		redefinirSenha,
+		converterParaCliente,
 	};
 }
