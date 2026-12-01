@@ -3,7 +3,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validarConfiguracao } from './config/configuracao.schema';
 import { BancoDadosModule } from './database/banco-dados.module';
+import { AgendamentosModule } from './modules/agendamentos/agendamentos.module';
 import { AutenticacaoModule } from './modules/autenticacao/autenticacao.module';
+import { ClientesModule } from './modules/clientes/clientes.module';
 import { ConfiguracoesAgendaModule } from './modules/configuracoes-agenda/configuracoes-agenda.module';
 import { OrganizacoesModule } from './modules/organizacoes/organizacoes.module';
 import { ServicosModule } from './modules/servicos/servicos.module';
@@ -20,6 +22,8 @@ import { ServicosModule } from './modules/servicos/servicos.module';
 		OrganizacoesModule,
 		ConfiguracoesAgendaModule,
 		ServicosModule,
+		ClientesModule,
+		AgendamentosModule,
 	],
 })
 export class AppModule {}
