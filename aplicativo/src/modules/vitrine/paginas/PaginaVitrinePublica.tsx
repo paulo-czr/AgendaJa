@@ -106,7 +106,6 @@ export function PaginaVitrinePublica() {
 						usuario={usuario}
 						saindo={sair.isPending}
 						aoSair={encerrarSessao}
-						hrefAgendamentos="/#estabelecimentos"
 					/>
 
 					<div className="mt-10 max-w-3xl pb-4">
@@ -253,11 +252,7 @@ export function PaginaVitrinePublica() {
 															{formatarPrecoCentavos(servico.precoCentavos)}
 														</span>
 														<Link
-															to="/entrar"
-															state={{
-																servicoId: servico.id,
-																organizacaoId: organizacao.id,
-															}}
+															to={`/vitrine/${organizacao.id}/agendar/${servico.id}`}
 															className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-cor-primaria px-4 text-xs font-semibold text-cor-secundaria transition-colors hover:bg-cor-primaria-hover"
 														>
 															Agendar
