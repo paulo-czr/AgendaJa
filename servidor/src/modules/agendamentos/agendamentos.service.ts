@@ -251,18 +251,24 @@ export class AgendamentosServico {
 			);
 		}
 
-		if (novoStatus === 'concluido' && atual.dataHoraInicio.getTime() > Date.now()) {
-			throw new UnprocessableEntityException(
-				'Só é possível concluir um atendimento depois do horário de início.',
-			);
-		}
-
+		const agora = new Date();
 		await this.banco
 			.update(agendamentos)
-			.set({ status: novoStatus, atualizadoEm: new Date() })
+			.set({
+				status: novoStatus,
+				concluidoEm: novoStatus === 'concluido' ? agora : undefined,
+				atualizadoEm: agora,
+			})
 			.where(eq(agendamentos.id, atual.id));
 
 		return { ...atual, status: novoStatus };
+	}
+
+	async concluir(
+		idUsuario: number,
+		idAgendamento: number,
+	): Promise<AgendamentoEmpresa> {
+		return this.alterarStatus(idUsuario, idAgendamento, 'concluido');
 	}
 
 	/** Agendamentos de todas as fichas vinculadas à conta do cliente. */
