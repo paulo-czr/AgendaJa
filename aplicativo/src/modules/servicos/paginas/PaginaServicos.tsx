@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
 import {
 	Clock,
 	Copy,
@@ -6,9 +6,7 @@ import {
 	Pencil,
 	Plus,
 	Power,
-	Save,
 	Search,
-	X,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Botao } from '../../../components/Botao';
@@ -18,47 +16,22 @@ import { PillNav } from '../../../components/reactbits/PillNav';
 import { notificar } from '../../../lib/notificacoes';
 import { obterMensagemErro } from '../../../lib/obter-mensagem-erro';
 import { usarAutenticacao } from '../../autenticacao/hooks/usarAutenticacao';
-import {
-	CampoConfiguracao,
-	CartaoConfiguracao,
-} from '../../organizacoes/componentes/CartaoConfiguracao';
 import { usarOrganizacao } from '../../organizacoes/hooks/usarOrganizacao';
+import { FormularioServico } from '../componentes/FormularioServico';
 import {
-	formatarCentavosParaInput,
 	formatarDuracao,
 	formatarPrecoCentavos,
-	parsearPrecoParaCentavos,
 } from '../formatadores';
-import { usarCategorias } from '../hooks/usarCategorias';
 import { usarServicos } from '../hooks/usarServicos';
 import type { Servico } from '../servicos/servicosServico';
 
-interface FormularioServico {
-	nomeServico: string;
-	descricaoServico: string;
-	idCategoria: string;
-	precoReais: string;
-	duracaoMinutos: string;
-}
-
 type FiltroStatus = 'todos' | 'ativos' | 'inativos';
-
-function formularioVazio(duracaoPadrao: number): FormularioServico {
-	return {
-		nomeServico: '',
-		descricaoServico: '',
-		idCategoria: '',
-		precoReais: '',
-		duracaoMinutos: String(duracaoPadrao),
-	};
-}
 
 export function PaginaServicos() {
 	const { sair } = usarAutenticacao();
 	const navegar = useNavigate();
 	const { organizacao } = usarOrganizacao();
-	const { categorias } = usarCategorias(Boolean(organizacao));
-	const { servicos, carregando, erro, criar, atualizar, desativar } =
+	const { servicos, carregando, erro, atualizar, desativar } =
 		usarServicos(Boolean(organizacao));
 
 	const duracaoPadrao = organizacao?.duracaoPadraoMinutos ?? 30;
@@ -66,16 +39,12 @@ export function PaginaServicos() {
 	const [servicoEmEdicao, definirServicoEmEdicao] = useState<Servico | null>(
 		null,
 	);
-	const [formulario, definirFormulario] = useState<FormularioServico>(() =>
-		formularioVazio(duracaoPadrao),
-	);
 	const [filtroStatus, definirFiltroStatus] = useState<FiltroStatus>('todos');
 	const [busca, definirBusca] = useState('');
 
 	const linkVitrine = organizacao
 		? `${window.location.origin}/vitrine/${organizacao.id}`
 		: '';
-	const salvando = criar.isPending || atualizar.isPending;
 
 	const contagemAtivos = useMemo(
 		() => servicos.filter((servico) => servico.ativo).length,
@@ -103,19 +72,11 @@ export function PaginaServicos() {
 
 	function abrirNovoServico(): void {
 		definirServicoEmEdicao(null);
-		definirFormulario(formularioVazio(duracaoPadrao));
 		definirFormularioAberto(true);
 	}
 
 	function abrirEdicao(servico: Servico): void {
 		definirServicoEmEdicao(servico);
-		definirFormulario({
-			nomeServico: servico.nomeServico,
-			descricaoServico: servico.descricaoServico ?? '',
-			idCategoria: servico.idCategoria ? String(servico.idCategoria) : '',
-			precoReais: formatarCentavosParaInput(servico.precoCentavos),
-			duracaoMinutos: String(servico.duracaoMinutos),
-		});
 		definirFormularioAberto(true);
 	}
 
@@ -137,56 +98,6 @@ export function PaginaServicos() {
 				titulo: 'Copie o endereço da vitrine',
 				mensagem: linkVitrine,
 			});
-		}
-	}
-
-	async function salvarServico(
-		evento: FormEvent<HTMLFormElement>,
-	): Promise<void> {
-		evento.preventDefault();
-		if (salvando) {
-			return;
-		}
-
-		const nomeServico = formulario.nomeServico.trim();
-		if (nomeServico.length < 2) {
-			notificar.erro('Informe um nome com pelo menos 2 caracteres.');
-			return;
-		}
-
-		const precoCentavos = parsearPrecoParaCentavos(formulario.precoReais);
-		if (precoCentavos === null) {
-			notificar.erro('Informe um preço válido (ex.: 50,00).');
-			return;
-		}
-
-		const duracaoMinutos = Number(formulario.duracaoMinutos);
-		if (!Number.isInteger(duracaoMinutos) || duracaoMinutos < 1) {
-			notificar.erro(
-				'A duração deve ser um número inteiro de minutos maior que zero.',
-			);
-			return;
-		}
-
-		const carga = {
-			nomeServico,
-			descricaoServico: formulario.descricaoServico.trim() || null,
-			idCategoria: formulario.idCategoria ? Number(formulario.idCategoria) : null,
-			precoCentavos,
-			duracaoMinutos,
-		};
-
-		try {
-			if (servicoEmEdicao) {
-				await atualizar.mutateAsync({ id: servicoEmEdicao.id, dados: carga });
-				notificar.sucesso('Serviço atualizado');
-			} else {
-				await criar.mutateAsync(carga);
-				notificar.sucesso('Serviço cadastrado');
-			}
-			fecharFormulario();
-		} catch (falha) {
-			notificar.erro(obterMensagemErro(falha));
 		}
 	}
 
@@ -286,146 +197,12 @@ export function PaginaServicos() {
 				</div>
 			)}
 
-			{formularioAberto && (
-				<CartaoConfiguracao
-					titulo={servicoEmEdicao ? 'Editar serviço' : 'Novo serviço'}
-					descricao="Informe os dados exibidos para os clientes na vitrine"
-					acaoCabecalho={
-						<Botao
-							variante="ghost"
-							tamanho="pequeno"
-							iconeEsquerda={X}
-							onClick={fecharFormulario}
-							aria-label="Fechar formulário"
-						/>
-					}
-					className="mb-6 animar-painel-aba"
-				>
-					<form
-						onSubmit={(evento) => void salvarServico(evento)}
-						className="space-y-5"
-					>
-						<div className="grid gap-4 sm:grid-cols-2">
-							<CampoConfiguracao
-								id="nome-servico"
-								rotulo="Nome do serviço"
-								value={formulario.nomeServico}
-								onChange={(evento) =>
-									definirFormulario((atual) => ({
-										...atual,
-										nomeServico: evento.target.value,
-									}))
-								}
-								placeholder="Ex.: Manutenção preventiva"
-								maxLength={120}
-								required
-							/>
-							<div>
-								<label
-									htmlFor="categoria-servico"
-									className="block text-xs font-medium text-cor-fonte-primaria"
-								>
-									Categoria
-								</label>
-								<select
-									id="categoria-servico"
-									value={formulario.idCategoria}
-									onChange={(evento) =>
-										definirFormulario((atual) => ({
-											...atual,
-											idCategoria: evento.target.value,
-										}))
-									}
-									className="mt-2 h-11 w-full rounded-lg border border-cor-borda bg-cor-fundo px-3 text-[13px] text-cor-fonte-primaria transition-colors focus:border-cor-primaria focus:bg-cor-superficie focus:outline-none focus:ring-2 focus:ring-cor-primaria/20"
-								>
-									<option value="">Sem categoria</option>
-									{categorias.map((categoria) => (
-										<option key={categoria.id} value={String(categoria.id)}>
-											{categoria.nome}
-										</option>
-									))}
-								</select>
-							</div>
-						</div>
-
-						<div className="grid gap-4 sm:grid-cols-2">
-							<CampoConfiguracao
-								id="preco-servico"
-								rotulo="Preço (R$)"
-								inputMode="decimal"
-								tabular
-								value={formulario.precoReais}
-								onChange={(evento) =>
-									definirFormulario((atual) => ({
-										...atual,
-										precoReais: evento.target.value,
-									}))
-								}
-								placeholder="Ex.: 80,00"
-								required
-							/>
-							<CampoConfiguracao
-								id="duracao-servico"
-								rotulo="Duração (minutos)"
-								type="number"
-								min={1}
-								step={1}
-								tabular
-								value={formulario.duracaoMinutos}
-								onChange={(evento) =>
-									definirFormulario((atual) => ({
-										...atual,
-										duracaoMinutos: evento.target.value,
-									}))
-								}
-								ajuda={`Padrão da empresa: ${duracaoPadrao} min`}
-								required
-							/>
-						</div>
-
-						<div>
-							<label
-								htmlFor="descricao-servico"
-								className="block text-xs font-medium text-cor-fonte-primaria"
-							>
-								Descrição (opcional)
-							</label>
-							<textarea
-								id="descricao-servico"
-								rows={3}
-								maxLength={500}
-								value={formulario.descricaoServico}
-								onChange={(evento) =>
-									definirFormulario((atual) => ({
-										...atual,
-										descricaoServico: evento.target.value,
-									}))
-								}
-								placeholder="Descreva o que está incluso no atendimento"
-								className="mt-2 w-full rounded-lg border border-cor-borda bg-cor-fundo p-3 text-[13px] text-cor-fonte-primaria transition-colors placeholder:text-cor-fonte-secundaria focus:border-cor-primaria focus:bg-cor-superficie focus:outline-none focus:ring-2 focus:ring-cor-primaria/20"
-							/>
-						</div>
-
-						<div className="flex flex-wrap justify-end gap-2.5 border-t border-cor-borda/70 pt-4">
-							<Botao variante="outline" onClick={fecharFormulario}>
-								Cancelar
-							</Botao>
-							<Botao
-								type="submit"
-								variante="primario"
-								carregando={salvando}
-								iconeEsquerda={Save}
-							>
-								{salvando
-									? 'Salvando...'
-									: servicoEmEdicao
-										? 'Salvar alterações'
-										: 'Cadastrar serviço'}
-							</Botao>
-						</div>
-					</form>
-				</CartaoConfiguracao>
-			)}
+			<FormularioServico
+				aberto={formularioAberto}
+				servico={servicoEmEdicao}
+				duracaoPadrao={duracaoPadrao}
+				aoFechar={fecharFormulario}
+			/>
 
 			{erro ? (
 				<div
