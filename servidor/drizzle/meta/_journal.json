@@ -36,6 +36,13 @@
       "when": 1796084101380,
       "tag": "0004_clientes_agendamentos",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796148893282,
+      "tag": "0005_talented_stepford_cuckoos",
+      "breakpoints": true
     }
   ]
 }

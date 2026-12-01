@@ -41,6 +41,7 @@ export const agendamentos = pgTable('agendamentos', {
 	}).notNull(),
 	status: agendamentoStatusEnum('status').default('pendente').notNull(),
 	observacoes: text('observacoes'),
+	concluidoEm: timestamp('concluido_em', { withTimezone: true }),
 	criadoEm: timestamp('criado_em', { withTimezone: true })
 		.defaultNow()
 		.notNull(),
