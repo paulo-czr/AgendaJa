@@ -95,10 +95,12 @@ input:focus-visible {
 	}
 }
 
-.no-scrollbar::-webkit-scrollbar {
+.no-scrollbar::-webkit-scrollbar,
+.sem-barra-rolagem::-webkit-scrollbar {
 	display: none;
 }
-.no-scrollbar {
+.no-scrollbar,
+.sem-barra-rolagem {
 	-ms-overflow-style: none;
 	scrollbar-width: none;
 }

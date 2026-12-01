@@ -13,6 +13,10 @@ export interface BotaoProps extends React.ButtonHTMLAttributes<HTMLButtonElement
 	iconeDireita?: LucideIcon;
 	carregando?: boolean;
 	larguraTotal?: boolean;
+	/** Renderiza botão quadrado/compacto apenas com ícone em todas as resoluções. */
+	apenasIcone?: boolean;
+	/** Exibe apenas o ícone em telas `< sm` (640px) e mantém ícone + texto em `>= sm`. */
+	ocultarTextoMobile?: boolean;
 }
 
 const estilosVariantes: Record<VarianteBotao, string> = {
@@ -30,18 +34,29 @@ const estilosVariantes: Record<VarianteBotao, string> = {
 
 const estilosTamanhos: Record<
 	TamanhoBotao,
-	{ container: string; tamanhoIcone: number }
+	{
+		container: string;
+		containerCompactoMobile: string;
+		containerApenasIcone: string;
+		tamanhoIcone: number;
+	}
 > = {
 	pequeno: {
 		container: 'h-8 px-3 text-xs rounded-lg gap-1.5',
+		containerCompactoMobile: 'h-8 px-2 sm:px-3 text-xs rounded-lg gap-1.5',
+		containerApenasIcone: 'size-8 p-0 text-xs rounded-lg',
 		tamanhoIcone: 14,
 	},
 	medio: {
 		container: 'h-10 px-4 text-[13px] rounded-lg gap-2',
+		containerCompactoMobile: 'h-10 px-2.5 sm:px-4 text-[13px] rounded-lg gap-2',
+		containerApenasIcone: 'size-10 p-0 text-[13px] rounded-lg',
 		tamanhoIcone: 16,
 	},
 	grande: {
 		container: 'h-12 px-6 text-sm rounded-xl gap-2.5',
+		containerCompactoMobile: 'h-12 px-3.5 sm:px-6 text-sm rounded-xl gap-2.5',
+		containerApenasIcone: 'size-12 p-0 text-sm rounded-xl',
 		tamanhoIcone: 18,
 	},
 };
@@ -59,16 +74,36 @@ export const Botao = React.forwardRef<HTMLButtonElement, BotaoProps>(
 			iconeDireita: IconeDireita,
 			carregando = false,
 			larguraTotal = false,
+			apenasIcone = false,
+			ocultarTextoMobile = false,
 			disabled,
 			type = 'button',
 			className = '',
 			children,
+			'aria-label': ariaLabel,
+			title,
 			...props
 		},
 		ref,
 	) => {
 		const estaDesabilitado = disabled || carregando;
-		const { container, tamanhoIcone } = estilosTamanhos[tamanho];
+		const {
+			container,
+			containerCompactoMobile,
+			containerApenasIcone,
+			tamanhoIcone,
+		} = estilosTamanhos[tamanho];
+
+		const classeTamanho = apenasIcone
+			? containerApenasIcone
+			: ocultarTextoMobile
+				? containerCompactoMobile
+				: container;
+
+		const rotuloFallback =
+			(apenasIcone || ocultarTextoMobile) && typeof children === 'string'
+				? children
+				: undefined;
 
 		const classesFinais = [
 			'group inline-flex items-center justify-center whitespace-nowrap',
@@ -78,8 +113,8 @@ export const Botao = React.forwardRef<HTMLButtonElement, BotaoProps>(
 			'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-cor-fundo',
 			'disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer',
 			estilosVariantes[variante],
-			container,
-			larguraTotal ? 'w-full' : '',
+			classeTamanho,
+			larguraTotal && !apenasIcone ? 'w-full' : '',
 			className,
 		]
 			.filter(Boolean)
@@ -91,6 +126,8 @@ export const Botao = React.forwardRef<HTMLButtonElement, BotaoProps>(
 				type={type}
 				disabled={estaDesabilitado}
 				aria-busy={carregando || undefined}
+				aria-label={ariaLabel ?? rotuloFallback}
+				title={title ?? rotuloFallback}
 				className={classesFinais}
 				{...props}
 			>
@@ -112,7 +149,11 @@ export const Botao = React.forwardRef<HTMLButtonElement, BotaoProps>(
 					)
 				)}
 
-				{children && <span>{children}</span>}
+				{!apenasIcone && children && (
+					<span className={ocultarTextoMobile ? 'hidden sm:inline' : undefined}>
+						{children}
+					</span>
+				)}
 
 				{!carregando && IconeDireita && (
 					<IconeDireita

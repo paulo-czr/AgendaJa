@@ -124,7 +124,7 @@ export function PillNav<Id extends string = string>({
 	return (
 		<nav
 			aria-label={ariaLabel}
-			className={`inline-flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full p-1.5 ${CONTAINER_POR_VARIANTE[variant]} ${className}`}
+			className={`inline-flex max-w-full items-center gap-1.5 overflow-x-auto scroll-smooth sem-barra-rolagem rounded-full p-1.5 [touch-action:pan-x] ${CONTAINER_POR_VARIANTE[variant]} ${className}`}
 		>
 			{logo && (
 				<div className="flex shrink-0 items-center pl-2 pr-1">{logo}</div>

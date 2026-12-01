@@ -13,8 +13,8 @@ interface PropriedadesCabecalhoPublico {
 }
 
 const CLASSES_LARGURA = {
-	'5xl': 'max-w-5xl px-5 sm:px-8',
-	'6xl': 'max-w-6xl px-6 sm:px-8',
+	'5xl': 'max-w-5xl px-4 sm:px-8',
+	'6xl': 'max-w-6xl px-4 sm:px-6 lg:px-8',
 } as const;
 
 /**
@@ -61,7 +61,7 @@ export function CabecalhoPublico({
 						: 'border-transparent bg-cor-secundaria'
 				}`}
 			>
-				<div className={`mx-auto py-4 ${classeContainer}`}>
+				<div className={`mx-auto py-3 sm:py-4 ${classeContainer}`}>
 					<NavegacaoPublicaCliente
 						usuario={usuario}
 						saindo={saindo}
@@ -73,7 +73,7 @@ export function CabecalhoPublico({
 
 			{children && (
 				<header className="border-b border-cor-secundaria-borda bg-cor-secundaria text-cor-fonte-invertida">
-					<div className={`mx-auto pb-8 pt-6 ${classeContainer}`}>
+					<div className={`mx-auto pb-6 pt-3 sm:pb-8 sm:pt-6 ${classeContainer}`}>
 						{children}
 					</div>
 				</header>
