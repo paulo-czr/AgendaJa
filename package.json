@@ -16,6 +16,7 @@
     "react-dom": "18.3.1"
   },
   "scripts": {
+    "all": "concurrently -n \"SERVIDOR,APP\" -c \"blue,green\" \"npm:dev:servidor\" \"npm:dev:aplicativo\"",
     "infra:subir": "docker compose up -d",
     "infra:parar": "docker compose down",
     "dev:servidor": "npm --workspace=servidor run start:dev",
@@ -25,5 +26,8 @@
     "banco:studio": "npm --workspace=servidor run db:studio",
     "testar:servidor": "npm --workspace=servidor run test",
     "build": "npm --workspace=servidor run build && npm --workspace=aplicativo run build"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
   }
 }
