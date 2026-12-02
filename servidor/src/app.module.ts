@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import { TerminusModule } from '@nestjs/terminus';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validarConfiguracao } from './config/configuracao.schema';
@@ -10,6 +11,7 @@ import { ConfiguracoesAgendaModule } from './modules/configuracoes-agenda/config
 import { OrganizacoesModule } from './modules/organizacoes/organizacoes.module';
 import { RelatoriosModule } from './modules/relatorios/relatorios.module';
 import { ServicosModule } from './modules/servicos/servicos.module';
+import { HealthController } from './health/health.controller';
 
 @Module({
 	imports: [
@@ -26,6 +28,8 @@ import { ServicosModule } from './modules/servicos/servicos.module';
 		ClientesModule,
 		AgendamentosModule,
 		RelatoriosModule,
+		TerminusModule
 	],
+	controllers: [HealthController],
 })
-export class AppModule {}
+export class AppModule { }
