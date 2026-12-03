@@ -46,7 +46,7 @@ O **AgendaJá** atende dois perfis principais de usuário em uma única platafor
 
 | Camada | Tecnologias |
 | :--- | :--- |
-| **Backend (`servidor/`)** | NestJS 10, TypeScript, Drizzle ORM, PostgreSQL (`pg`), `nestjs-zod`, Zod, JWT (`@nestjs/jwt` + `cookie-parser`), `bcrypt`, Brevo API + React Email |
+| **Backend (`servidor/`)** | NestJS 10, TypeScript, Drizzle ORM, PostgreSQL (`pg`), `nestjs-zod`, Zod, JWT (`@nestjs/jwt` + `cookie-parser`), `bcrypt`, Google Apps Script + React Email |
 | **Frontend (`aplicativo/`)** | React 18, TypeScript, Vite, Tailwind CSS, TanStack Query v5, React Router DOM v6, Axios, Motion (`motion/react`), Recharts, Lucide React, React Hot Toast |
 | **Qualidade e Testes** | TypeScript (`strict: true`), Jest (`ts-jest`) no servidor, Spec-Driven Development (`.specify/`) |
 | **Infraestrutura Local** | Docker Compose (PostgreSQL) e Workspaces npm |
@@ -88,7 +88,7 @@ AgendaJa/
 | **Capacidade simultânea** | Cada organização configura quantos atendimentos simultâneos suporta (`capacidade_simultanea >= 1`); o horário só bloqueia ao atingir o limite. |
 | **Regras de agenda e bloqueios** | Agendamentos respeitam dias da semana ativos, expediente, intervalo intrajornada e bloqueios pontuais (feriados, férias, manutenções). |
 | **Sessão via HTTP-Only Cookies** | Autenticação JWT trafegada exclusivamente por **HTTP-Only Cookies**, sem armazenamento de tokens em `localStorage` ou `sessionStorage`. |
-| **Fluxos transacionais de conta** | Verificação de e-mail e recuperação de senha via tokens temporários enviados pela API HTTPS do Brevo + React Email. |
+| **Fluxos transacionais de conta** | Verificação de e-mail e recuperação de senha via tokens temporários enviados via Web App do Google Apps Script sobre HTTPS + React Email. |
 
 ---
 
@@ -98,7 +98,7 @@ AgendaJa/
 
 - **Node.js `22.x`** (`>=22.0.0 <23.0.0`) e **npm**
 - **PostgreSQL** acessível pela variável `DATABASE_URL` (ou Docker para `npm run infra:subir`)
-- Chave da API v3 do **Brevo** e remetente verificado para envio de e-mails via HTTPS
+- Web App do **Google Apps Script** publicado para disparo gratuito de e-mails via HTTPS (`443`)
 
 ### Passo a passo
 
@@ -106,7 +106,7 @@ AgendaJa/
    ```bash
    cp .env.example .env
    ```
-   Preencha `DATABASE_URL`, os segredos JWT e as credenciais do Brevo no arquivo `.env` na raiz.
+   Preencha `DATABASE_URL`, os segredos JWT e as credenciais do Google Apps Script no arquivo `.env` na raiz.
 
 2. **Instale as dependências do monorepo:**
    ```bash
@@ -158,8 +158,9 @@ AgendaJa/
 | `URL_APLICATIVO` | Servidor | Origem permitida para credenciais/CORS (ex.: `http://localhost:5173`) |
 | `JWT_SEGREDO` / `JWT_EXPIRACAO` | Servidor | Assinatura e expiração do token de acesso |
 | `JWT_REFRESH_SEGREDO` / `JWT_REFRESH_EXPIRACAO` | Servidor | Assinatura e expiração do refresh token |
-| `BREVO_API_KEY` | Servidor | Chave da API v3 do Brevo para disparo transacional via HTTPS |
-| `EMAIL_REMETENTE` | Servidor | Remetente verificado para os e-mails transacionais |
+| `APPS_SCRIPT_URL` | Servidor | URL HTTPS do Web App do Google Apps Script (`.../exec`) |
+| `APPS_SCRIPT_TOKEN` | Servidor | Token secreto compartilhado com o Web App para autenticar envios |
+| `EMAIL_REMETENTE` | Servidor | Nome/e-mail exibido como remetente nos e-mails transacionais |
 | `VITE_API_URL` | Aplicativo | URL base da API consumida pelo frontend |
 
 ---
