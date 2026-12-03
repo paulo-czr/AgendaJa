@@ -12,6 +12,7 @@ import {
 import { usarCategorias } from '../hooks/usarCategorias';
 import { usarServicos } from '../hooks/usarServicos';
 import type { Servico } from '../servicos/servicosServico';
+import { ModalCriarCategoria } from './ModalCriarCategoria';
 
 interface PropriedadesFormularioServico {
 	aberto: boolean;
@@ -78,6 +79,7 @@ export function FormularioServico({
 		camposIniciais(servico, duracaoPadrao),
 	);
 	const [erros, definirErros] = useState<Erros>({});
+	const [modalCategoriaAberto, definirModalCategoriaAberto] = useState(false);
 	const salvando = criar.isPending || atualizar.isPending;
 
 	useEffect(() => {
@@ -174,12 +176,21 @@ export function FormularioServico({
 				/>
 
 				<div>
-					<label
-						htmlFor="categoria-servico"
-						className="block text-xs font-medium text-cor-fonte-primaria"
-					>
-						Categoria
-					</label>
+					<div className="flex items-center justify-between gap-2">
+						<label
+							htmlFor="categoria-servico"
+							className="block text-xs font-medium text-cor-fonte-primaria"
+						>
+							Categoria
+						</label>
+						<button
+							type="button"
+							onClick={() => definirModalCategoriaAberto(true)}
+							className="rounded text-xs font-medium text-cor-primaria-escura transition-colors hover:text-cor-primaria-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cor-primaria [touch-action:manipulation]"
+						>
+							Criar categoria
+						</button>
+					</div>
 					<select
 						id="categoria-servico"
 						value={campos.idCategoria}
@@ -276,6 +287,11 @@ export function FormularioServico({
 					</div>
 				)}
 			</form>
+			<ModalCriarCategoria
+				aberto={modalCategoriaAberto}
+				aoFechar={() => definirModalCategoriaAberto(false)}
+				aoCriar={(categoria) => alterar('idCategoria', String(categoria.id))}
+			/>
 		</PainelLateral>
 	);
 }
