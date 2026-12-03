@@ -1,33 +1,29 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import { render } from '@react-email/render';
-import * as nodemailer from 'nodemailer';
-import type { Transporter } from 'nodemailer';
 import { createElement } from 'react';
 import { validarConfiguracao } from '../../../config/configuracao.schema';
 import { EmailServico } from './email.service';
 import { RecuperacaoSenha } from './templates/recuperacao-senha';
 import { VerificacaoEmail } from './templates/verificacao-email';
 
-jest.mock('nodemailer');
-
 describe('serviço e templates de e-mail', () => {
-	let enviarEmailMock: jest.Mock;
+	let fetchMock: jest.SpyInstance;
 	let configuracaoMock: ConfigService;
 
 	beforeEach(() => {
-		enviarEmailMock = jest.fn().mockResolvedValue({ messageId: 'id-teste' });
-		(nodemailer.createTransport as jest.Mock).mockReturnValue({
-			sendMail: enviarEmailMock,
-		} as unknown as Transporter);
+		fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(JSON.stringify({ messageId: 'id-teste' }), {
+				status: 201,
+				headers: { 'content-type': 'application/json' },
+			}),
+		);
+
+		jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
 		const valoresConfiguracao: Record<string, unknown> = {
-			SMTP_HOST: 'smtp.gmail.com',
-			SMTP_PORTA: 587,
-			SMTP_SEGURO: false,
-			SMTP_USUARIO: 'sistema@estudante.ifto.edu.br',
-			SMTP_SENHA: 'senha-app-teste',
-			SMTP_REMETENTE: 'AgendaJá <sistema@estudante.ifto.edu.br>',
+			BREVO_API_KEY: 'xkeysib-teste',
+			EMAIL_REMETENTE: 'AgendaJá <sistema@estudante.ifto.edu.br>',
 		};
 
 		configuracaoMock = {
@@ -37,7 +33,7 @@ describe('serviço e templates de e-mail', () => {
 	});
 
 	afterEach(() => {
-		jest.clearAllMocks();
+		jest.restoreAllMocks();
 	});
 
 	it('renderiza a verificação de e-mail para HTML sem erro de dispatcher', async () => {
@@ -66,7 +62,7 @@ describe('serviço e templates de e-mail', () => {
 		expect(html).toContain('https://agendaja.example/recuperar-senha?token=xyz');
 	});
 
-	it('envia e-mail de verificação via Nodemailer com HTML e texto puro', async () => {
+	it('envia e-mail de verificação via API HTTPS do Brevo com remetente estruturado e timeout', async () => {
 		const servico = new EmailServico(configuracaoMock);
 
 		await servico.enviarVerificacao(
@@ -75,20 +71,41 @@ describe('serviço e templates de e-mail', () => {
 			'https://agendaja.example/verificar-email?token=123',
 		);
 
-		expect(enviarEmailMock).toHaveBeenCalledTimes(1);
-		expect(enviarEmailMock).toHaveBeenCalledWith(
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		const [url, opcoes] = fetchMock.mock.calls[0] as [string, RequestInit];
+		expect(url).toBe('https://api.brevo.com/v3/smtp/email');
+		expect(opcoes.method).toBe('POST');
+		expect(opcoes.signal).toBeInstanceOf(AbortSignal);
+		expect(opcoes.headers).toEqual(
 			expect.objectContaining({
-				from: 'AgendaJá <sistema@estudante.ifto.edu.br>',
-				to: 'aluno@estudante.ifto.edu.br',
-				subject: 'Confirme seu e-mail no AgendaJá',
-				html: expect.stringContaining('Aluno IFTO'),
-				text: expect.stringContaining('ALUNO IFTO'),
+				'api-key': 'xkeysib-teste',
+				'content-type': 'application/json',
 			}),
 		);
+
+		const corpo = JSON.parse(String(opcoes.body)) as {
+			sender: { name?: string; email: string };
+			to: Array<{ email: string; name?: string }>;
+			subject: string;
+			htmlContent: string;
+		};
+		expect(corpo.sender).toEqual({
+			name: 'AgendaJá',
+			email: 'sistema@estudante.ifto.edu.br',
+		});
+		expect(corpo.to).toEqual([
+			{ email: 'aluno@estudante.ifto.edu.br', name: 'Aluno IFTO' },
+		]);
+		expect(corpo.subject).toBe('Confirme seu e-mail no AgendaJá');
+		expect(corpo.htmlContent).toContain('Aluno IFTO');
 	});
 
-	it('lança ServiceUnavailableException quando o transporte SMTP falha', async () => {
-		enviarEmailMock.mockRejectedValueOnce(new Error('Falha de conexão SMTP'));
+	it('lança ServiceUnavailableException e registra log quando a API do Brevo retorna erro HTTP', async () => {
+		fetchMock.mockResolvedValueOnce(
+			new Response(JSON.stringify({ message: 'unauthorized' }), {
+				status: 401,
+			}),
+		);
 		const servico = new EmailServico(configuracaoMock);
 
 		await expect(
@@ -98,78 +115,36 @@ describe('serviço e templates de e-mail', () => {
 				'https://agendaja.example/recuperar-senha?token=123',
 			),
 		).rejects.toBeInstanceOf(ServiceUnavailableException);
+		expect(Logger.prototype.error).toHaveBeenCalledTimes(1);
 	});
 
-	it('exige STARTTLS (requireTLS: true e TLSv1.2+) por padrão na porta 587', () => {
-		new EmailServico(configuracaoMock);
+	it('lança ServiceUnavailableException e registra log quando ocorre erro de rede ou timeout', async () => {
+		fetchMock.mockRejectedValueOnce(new DOMException('The operation timed out', 'TimeoutError'));
+		const servico = new EmailServico(configuracaoMock);
 
-		expect(nodemailer.createTransport).toHaveBeenCalledWith(
-			expect.objectContaining({
-				port: 587,
-				secure: false,
-				requireTLS: true,
-				tls: { minVersion: 'TLSv1.2' },
-			}),
-		);
+		await expect(
+			servico.enviarVerificacao(
+				'aluno@estudante.ifto.edu.br',
+				'Aluno IFTO',
+				'https://agendaja.example/verificar-email?token=123',
+			),
+		).rejects.toBeInstanceOf(ServiceUnavailableException);
+		expect(Logger.prototype.error).toHaveBeenCalledTimes(1);
 	});
 
-	it('impede inicialização do EmailServico em produção quando TLS/STARTTLS está desativado ou na porta 25', () => {
-		const criarConfigInsegura = (sobrescritas: Record<string, unknown>) =>
-			({
-				getOrThrow: jest.fn((chave: string) => sobrescritas[chave]),
-				get: jest.fn((chave: string) => sobrescritas[chave]),
-			}) as unknown as ConfigService;
-
-		expect(
-			() =>
-				new EmailServico(
-					criarConfigInsegura({
-						NODE_ENV: 'production',
-						SMTP_HOST: 'smtp.gmail.com',
-						SMTP_PORTA: 587,
-						SMTP_SEGURO: false,
-						SMTP_EXIGIR_TLS: false,
-						SMTP_USUARIO: 'sistema@agendaja.com',
-						SMTP_SENHA: 'senha',
-						SMTP_REMETENTE: 'AgendaJá <sistema@agendaja.com>',
-					}),
-				),
-		).toThrow(/transporte SMTP exige TLS/);
-
-		expect(
-			() =>
-				new EmailServico(
-					criarConfigInsegura({
-						NODE_ENV: 'production',
-						SMTP_HOST: 'smtp.gmail.com',
-						SMTP_PORTA: 25,
-						SMTP_SEGURO: false,
-						SMTP_EXIGIR_TLS: true,
-						SMTP_USUARIO: 'sistema@agendaja.com',
-						SMTP_SENHA: 'senha',
-						SMTP_REMETENTE: 'AgendaJá <sistema@agendaja.com>',
-					}),
-				),
-		).toThrow(/transporte SMTP exige TLS/);
-	});
-
-	it('valida regras estritas de produção em configuracao.schema (HTTPS, TLS SMTP, SSL banco e segredos JWT distintos)', () => {
+	it('valida regras estritas de produção em configuracao.schema (HTTPS, Brevo, SSL banco e segredos JWT distintos)', () => {
 		const baseProducao = {
 			NODE_ENV: 'production',
-			DATABASE_URL: 'postgresql://usuario:senha@aws-0-sa-east-1.pooler.supabase.com:6543/postgres',
+			DATABASE_URL:
+				'postgresql://usuario:senha@aws-0-sa-east-1.pooler.supabase.com:6543/postgres',
 			PORTA_SERVIDOR: '3000',
 			URL_APLICATIVO: 'https://agendaja.vercel.app',
 			JWT_SEGREDO: 'segredo-acesso-producao-com-pelo-menos-32-chars',
 			JWT_EXPIRACAO: '15m',
 			JWT_REFRESH_SEGREDO: 'segredo-refresh-producao-com-pelo-menos-32-chars',
 			JWT_REFRESH_EXPIRACAO: '7d',
-			SMTP_HOST: 'smtp.gmail.com',
-			SMTP_PORTA: '587',
-			SMTP_SEGURO: 'false',
-			SMTP_EXIGIR_TLS: 'true',
-			SMTP_USUARIO: 'sistema@agendaja.com',
-			SMTP_SENHA: 'senha-app',
-			SMTP_REMETENTE: 'AgendaJá <sistema@agendaja.com>',
+			BREVO_API_KEY: 'xkeysib-producao',
+			EMAIL_REMETENTE: 'AgendaJá <sistema@agendaja.com>',
 		};
 
 		expect(() => validarConfiguracao(baseProducao)).not.toThrow();
@@ -177,8 +152,7 @@ describe('serviço e templates de e-mail', () => {
 		expect(() =>
 			validarConfiguracao({
 				...baseProducao,
-				SMTP_SEGURO: 'false',
-				SMTP_EXIGIR_TLS: 'false',
+				BREVO_API_KEY: '',
 			}),
 		).toThrow();
 
