@@ -2,6 +2,7 @@ import {
 	ConflictException,
 	ForbiddenException,
 	BadRequestException,
+	ServiceUnavailableException,
 	UnauthorizedException,
 } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
@@ -270,5 +271,73 @@ describe('serviço de autenticação', () => {
 		await expect(
 			servico.buscarUsuarioAtual({ id: 9, papel: 'cliente' }),
 		).rejects.toBeInstanceOf(UnauthorizedException);
+	});
+
+	it('remove o usuário recém-criado quando o envio do e-mail de verificação falha', async () => {
+		selecionar.mockReturnValue(criarConsulta([]));
+
+		const returning = jest.fn().mockResolvedValue([
+			{
+				id: 99,
+				nome: 'Novo Aluno',
+				email: 'novo@estudante.ifto.edu.br',
+				telefone: '11999999999',
+				role: 'cliente',
+			},
+		]);
+		const valuesUsuario = jest.fn().mockReturnValue({ returning });
+		const valuesToken = jest.fn().mockResolvedValue([]);
+		const transacao = {
+			insert: jest
+				.fn()
+				.mockReturnValueOnce({ values: valuesUsuario })
+				.mockReturnValueOnce({ values: valuesToken }),
+		};
+		const whereExclusao = jest.fn().mockResolvedValue([]);
+		const excluir = jest.fn().mockReturnValue({ where: whereExclusao });
+
+		const banco = {
+			select: selecionar,
+			transaction: jest.fn(
+				(operacao: (transacao: unknown) => Promise<unknown>) =>
+					operacao(transacao),
+			),
+			delete: excluir,
+		} as unknown as BancoDados;
+		const configuracao = {
+			getOrThrow: jest.fn().mockReturnValue('https://agendaja.vercel.app'),
+		} as unknown as ConfigService;
+		const email = {
+			enviarVerificacao: jest
+				.fn()
+				.mockRejectedValue(
+					new ServiceUnavailableException(
+						'Não foi possível enviar o e-mail de verificação.',
+					),
+				),
+			enviarRecuperacao: jest.fn(),
+		} as unknown as EmailServico;
+
+		servico = new AutenticacaoServico(
+			banco,
+			jwt as JwtService,
+			configuracao,
+			email,
+		);
+
+		await expect(
+			servico.cadastrar(
+				cadastrarSchema.parse({
+					nome: 'Novo Aluno',
+					email: 'novo@estudante.ifto.edu.br',
+					senha: 'senha-segura-123',
+					telefone: '11999999999',
+					role: 'cliente',
+				}),
+			),
+		).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+		expect(excluir).toHaveBeenCalledTimes(1);
+		expect(whereExclusao).toHaveBeenCalledTimes(1);
 	});
 });

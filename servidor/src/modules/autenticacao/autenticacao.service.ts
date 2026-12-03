@@ -117,11 +117,19 @@ export class AutenticacaoServico {
 			throw erro;
 		}
 
-		await this.email.enviarVerificacao(
-			usuario.email,
-			usuario.nome,
-			this.criarLink('verificar-email', token),
-		);
+		try {
+			await this.email.enviarVerificacao(
+				usuario.email,
+				usuario.nome,
+				this.criarLink('verificar-email', token),
+			);
+		} catch (erro) {
+			await this.banco
+				.delete(usuarios)
+				.where(eq(usuarios.id, usuario.id))
+				.catch(() => undefined);
+			throw erro;
+		}
 
 		return { mensagem: 'Conta criada. Verifique seu e-mail para entrar.' };
 	}
