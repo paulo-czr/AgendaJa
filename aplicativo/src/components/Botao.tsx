@@ -13,7 +13,7 @@ export interface BotaoProps extends React.ButtonHTMLAttributes<HTMLButtonElement
 	iconeDireita?: LucideIcon;
 	carregando?: boolean;
 	larguraTotal?: boolean;
-	/** Renderiza botão quadrado/compacto apenas com ícone em todas as resoluções. */
+	/** Renderiza botao quadrado/compacto apenas com ícone em todas as resoluções. */
 	apenasIcone?: boolean;
 	/** Exibe apenas o ícone em telas `< sm` (640px) e mantém ícone + texto em `>= sm`. */
 	ocultarTextoMobile?: boolean;
