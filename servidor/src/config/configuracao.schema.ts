@@ -34,23 +34,13 @@ export const configuracaoAmbienteSchema = z
 		JWT_EXPIRACAO: z.literal('15m'),
 		JWT_REFRESH_SEGREDO: z.string().min(32),
 		JWT_REFRESH_EXPIRACAO: z.literal('7d'),
-		SMTP_HOST: z.string().trim().min(1),
-		SMTP_PORTA: z.coerce.number().int().positive().default(587),
-		SMTP_SEGURO: z
-			.enum(['true', 'false'])
-			.default('false')
-			.transform((valor) => valor === 'true'),
-		SMTP_EXIGIR_TLS: z
-			.enum(['true', 'false'])
-			.default('true')
-			.transform((valor) => valor === 'true'),
-		SMTP_USUARIO: z.string().trim().min(1),
-		SMTP_SENHA: z.string().min(1),
-		SMTP_REMETENTE: z
+		BREVO_API_KEY: z.string().trim().min(1),
+		EMAIL_REMETENTE: z
 			.string()
+			.trim()
 			.refine(
 				(valor) => REGEX_REMETENTE_EMAIL.test(valor),
-				'SMTP_REMETENTE precisa ser um e-mail ou nome seguido de um e-mail.',
+				'EMAIL_REMETENTE precisa ser um e-mail ou nome seguido de um e-mail.',
 			),
 	})
 	.passthrough()
@@ -82,15 +72,6 @@ export const configuracaoAmbienteSchema = z
 				path: ['JWT_REFRESH_SEGREDO'],
 				message:
 					'Em produção, JWT_SEGREDO e JWT_REFRESH_SEGREDO devem ser distintos.',
-			});
-		}
-
-		if (dados.SMTP_PORTA === 25 || (!dados.SMTP_SEGURO && !dados.SMTP_EXIGIR_TLS)) {
-			contexto.addIssue({
-				code: z.ZodIssueCode.custom,
-				path: ['SMTP_EXIGIR_TLS'],
-				message:
-					'Em produção, o transporte SMTP deve exigir TLS implícito (SMTP_SEGURO=true) ou STARTTLS obrigatório (SMTP_EXIGIR_TLS=true, fora da porta 25).',
 			});
 		}
 
