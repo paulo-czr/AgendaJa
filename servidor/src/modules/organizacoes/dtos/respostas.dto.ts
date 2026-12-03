@@ -33,6 +33,10 @@ export const organizacaoVitrineResumoSchema = z.object({
 	servicosDestaque: z.array(servicoDestaquePublicoSchema),
 });
 
+export class OrganizacaoVitrineResumoDto extends createZodDto(
+	organizacaoVitrineResumoSchema,
+) {}
+
 export class ListaOrganizacoesPublicasDto extends createZodDto(
 	z.array(organizacaoVitrineResumoSchema),
 ) {}
