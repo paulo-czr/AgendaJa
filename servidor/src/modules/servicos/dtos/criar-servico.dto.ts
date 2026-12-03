@@ -32,14 +32,16 @@ export const criarServicoSchema = z.object({
 			invalid_type_error: 'Informe um preço válido em centavos.',
 		})
 		.int('O preço deve ser um número inteiro em centavos.')
-		.min(0, 'O preço não pode ser negativo.'),
+		.min(0, 'O preço não pode ser negativo.')
+		.max(100_000_000, 'O preço excede o limite permitido.'),
 	duracaoMinutos: z
 		.number({
 			required_error: 'Informe a duração do serviço.',
 			invalid_type_error: 'Informe uma duração válida em minutos.',
 		})
 		.int('A duração deve ser um número inteiro de minutos.')
-		.min(1, 'A duração deve ser de pelo menos 1 minuto.'),
+		.min(1, 'A duração deve ser de pelo menos 1 minuto.')
+		.max(1440, 'A duração não pode ultrapassar 24 horas (1440 minutos).'),
 	ativo: z.boolean().default(true),
 });
 

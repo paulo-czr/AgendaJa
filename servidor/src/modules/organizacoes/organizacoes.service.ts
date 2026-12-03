@@ -257,12 +257,13 @@ export class OrganizacoesServico {
 
 	async listarPublicas(busca?: string): Promise<OrganizacaoVitrineResumo[]> {
 		const termo = busca?.trim();
-		const condicaoBusca = termo
+		const termoEscapado = termo?.replace(/[\\%_]/g, '\\$&');
+		const condicaoBusca = termoEscapado
 			? or(
-					ilike(organizacoes.nomeFantasia, `%${termo}%`),
-					ilike(organizacoes.endereco, `%${termo}%`),
-					ilike(servicos.nomeServico, `%${termo}%`),
-					ilike(categoriasServicos.nome, `%${termo}%`),
+					ilike(organizacoes.nomeFantasia, `%${termoEscapado}%`),
+					ilike(organizacoes.endereco, `%${termoEscapado}%`),
+					ilike(servicos.nomeServico, `%${termoEscapado}%`),
+					ilike(categoriasServicos.nome, `%${termoEscapado}%`),
 				)
 			: undefined;
 

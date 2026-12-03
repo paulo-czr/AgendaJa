@@ -40,6 +40,24 @@ describe('validação de serviços (Zod)', () => {
 			expect(resultado.success).toBe(false);
 		}
 	});
+
+	it('rejeita preço ou duração acima dos limites máximos de segurança', () => {
+		expect(
+			criarServicoSchema.safeParse({
+				nomeServico: 'Serviço Abusivo',
+				precoCentavos: 2_147_483_648,
+				duracaoMinutos: 30,
+			}).success,
+		).toBe(false);
+
+		expect(
+			criarServicoSchema.safeParse({
+				nomeServico: 'Duração Excessiva',
+				precoCentavos: 5000,
+				duracaoMinutos: 1441,
+			}).success,
+		).toBe(false);
+	});
 });
 
 describe('serviço de catálogo e vitrine', () => {

@@ -108,4 +108,76 @@ describe('serviço de clientes', () => {
 			expect.objectContaining({ excluidoEm: expect.any(Date) }),
 		);
 	});
+
+	it('vincula ficha existente sem conta quando o e-mail verificado coincide', async () => {
+		const fichaComMesmoEmail = {
+			...fichaAtiva,
+			id: 12,
+			email: 'cliente@verificado.com',
+		};
+		selecionar
+			.mockReturnValueOnce(consultaComResultado([]))
+			.mockReturnValueOnce(consultaComResultado([fichaComMesmoEmail]));
+
+		const returning = jest
+			.fn()
+			.mockResolvedValue([{ ...fichaComMesmoEmail, idUsuario: 77 }]);
+		const where = jest.fn().mockReturnValue({ returning });
+		const set = jest.fn().mockReturnValue({ where });
+		atualizar.mockReturnValue({ set });
+
+		const executor = {
+			select: selecionar,
+			insert: inserir,
+			update: atualizar,
+		} as unknown as BancoDados;
+
+		const resultado = await servico.obterOuCriarParaUsuario(executor, 1, {
+			id: 77,
+			nome: 'Ana Beatriz',
+			email: 'Cliente@Verificado.com',
+			telefone: '(81) 99912-3456',
+		});
+
+		expect(resultado.idUsuario).toBe(77);
+		expect(set).toHaveBeenCalledWith(
+			expect.objectContaining({ idUsuario: 77 }),
+		);
+		expect(inserir).not.toHaveBeenCalled();
+	});
+
+	it('não sequestra ficha existente quando apenas o telefone não verificado coincide (cria nova ficha)', async () => {
+		selecionar
+			.mockReturnValueOnce(consultaComResultado([]))
+			.mockReturnValueOnce(consultaComResultado([]));
+
+		const novaFicha = {
+			...fichaAtiva,
+			id: 99,
+			idUsuario: 88,
+			nome: 'Outro Usuário',
+			email: 'atacante@exemplo.com',
+		};
+		const returning = jest.fn().mockResolvedValue([novaFicha]);
+		const values = jest.fn().mockReturnValue({ returning });
+		inserir.mockReturnValue({ values });
+
+		const executor = {
+			select: selecionar,
+			insert: inserir,
+			update: atualizar,
+		} as unknown as BancoDados;
+
+		const resultado = await servico.obterOuCriarParaUsuario(executor, 1, {
+			id: 88,
+			nome: 'Outro Usuário',
+			email: 'atacante@exemplo.com',
+			telefone: fichaAtiva.telefone,
+		});
+
+		expect(atualizar).not.toHaveBeenCalled();
+		expect(inserir).toHaveBeenCalledTimes(1);
+		expect(resultado.id).toBe(99);
+		expect(resultado.idUsuario).toBe(88);
+	});
 });

@@ -4,7 +4,7 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
-import { and, asc, desc, eq, gte, inArray, isNull, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
 import {
 	BANCO_DADOS,
 	type BancoDados,
@@ -219,10 +219,10 @@ export class ClientesServico {
 	}
 
 	/**
-	 * Ficha usada quando o próprio cliente agenda (RF07 da spec 006):
+	 * Ficha usada quando o próprio cliente agenda (RF07 da spec 006 + hardening):
 	 * 1) ficha já vinculada à conta (reativada se estava excluída);
-	 * 2) ficha sem vínculo com o mesmo e-mail ou telefone, que passa a ser vinculada;
-	 * 3) nova ficha com os dados da conta.
+	 * 2) ficha sem vínculo cujo e-mail coincide com o e-mail verificado da conta;
+	 * 3) nova ficha com os dados da conta (nunca vincula só por telefone não verificado).
 	 */
 	async obterOuCriarParaUsuario(
 		executor: ExecutorBanco,
@@ -263,11 +263,9 @@ export class ClientesServico {
 					eq(clientes.idOrganizacao, idOrganizacao),
 					isNull(clientes.idUsuario),
 					isNull(clientes.excluidoEm),
-					or(eq(clientes.email, email), eq(clientes.telefone, telefone)),
+					eq(clientes.email, email),
 				),
 			)
-			// Coincidência por e-mail (verificado na conta) tem prioridade sobre telefone.
-			.orderBy(sql`case when ${clientes.email} = ${email} then 0 else 1 end`)
 			.limit(1);
 
 		if (semVinculo) {
