@@ -24,10 +24,21 @@ export type BancoDados = NodePgDatabase<typeof schema>;
 const conexaoBancoProvider = {
 	provide: CONEXAO_BANCO,
 	inject: [ConfigService],
-	useFactory: (configuracao: ConfigService) =>
-		new Pool({
+	useFactory: (configuracao: ConfigService) => {
+		const emProducao =
+			configuracao.get<string>('NODE_ENV') === 'production';
+		const usarSsl = configuracao.get<boolean>('DATABASE_SSL') ?? emProducao;
+		const verificarCertificado =
+			configuracao.get<boolean>('DATABASE_SSL_VERIFICAR_CERTIFICADO') ?? true;
+
+		return new Pool({
 			connectionString: configuracao.getOrThrow<string>('DATABASE_URL'),
-		}),
+			max: 10,
+			idleTimeoutMillis: 30_000,
+			connectionTimeoutMillis: 10_000,
+			ssl: usarSsl ? { rejectUnauthorized: verificarCertificado } : undefined,
+		});
+	},
 };
 
 const bancoDadosProvider = {

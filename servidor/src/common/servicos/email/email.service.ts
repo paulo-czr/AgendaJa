@@ -15,11 +15,29 @@ export class EmailServico {
 	private readonly remetente: string;
 
 	constructor(private readonly configuracao: ConfigService) {
+		const ambiente = this.configuracao.get<string>('NODE_ENV') ?? 'development';
+		const porta = this.configuracao.getOrThrow<number>('SMTP_PORTA');
+		const seguro = this.configuracao.get<boolean>('SMTP_SEGURO') ?? false;
+		const exigirTls = this.configuracao.get<boolean>('SMTP_EXIGIR_TLS') ?? true;
+
+		if (
+			ambiente === 'production' &&
+			(porta === 25 || (!seguro && !exigirTls))
+		) {
+			throw new Error(
+				'Configuração insegura: em produção, o transporte SMTP exige TLS implícito (SMTP_SEGURO=true) ou STARTTLS obrigatório (SMTP_EXIGIR_TLS=true).',
+			);
+		}
+
 		this.remetente = this.configuracao.getOrThrow<string>('SMTP_REMETENTE');
 		this.transportador = nodemailer.createTransport({
 			host: this.configuracao.getOrThrow<string>('SMTP_HOST'),
-			port: this.configuracao.getOrThrow<number>('SMTP_PORTA'),
-			secure: this.configuracao.get<boolean>('SMTP_SEGURO') ?? false,
+			port: porta,
+			secure: seguro,
+			requireTLS: seguro ? undefined : exigirTls,
+			tls: {
+				minVersion: 'TLSv1.2',
+			},
 			auth: {
 				user: this.configuracao.getOrThrow<string>('SMTP_USUARIO'),
 				pass: this.configuracao.getOrThrow<string>('SMTP_SENHA'),
