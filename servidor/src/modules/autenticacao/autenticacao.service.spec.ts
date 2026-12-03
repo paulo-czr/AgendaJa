@@ -2,6 +2,7 @@ import {
 	ConflictException,
 	ForbiddenException,
 	BadRequestException,
+	UnauthorizedException,
 } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import type { JwtService } from '@nestjs/jwt';
@@ -236,5 +237,38 @@ describe('serviço de autenticação', () => {
 		await expect(servico.converterParaCliente(7)).rejects.toBeInstanceOf(
 			ConflictException,
 		);
+	});
+
+	it('executa comparação bcrypt constante mesmo quando o e-mail não existe para mitigar enumeração por tempo', async () => {
+		selecionar.mockReturnValue(criarConsulta([]));
+		const espiarCompare = jest
+			.spyOn(bcrypt, 'compare')
+			.mockImplementation(() => Promise.resolve(false));
+
+		await expect(
+			servico.entrar({ email: 'inexistente@example.com', senha: 'qualquer' }),
+		).rejects.toBeInstanceOf(UnauthorizedException);
+
+		expect(espiarCompare).toHaveBeenCalledTimes(1);
+	});
+
+	it('rejeita buscarUsuarioAtual quando o e-mail da conta não está verificado', async () => {
+		selecionar.mockReturnValue(
+			criarConsulta([
+				{
+					id: 9,
+					nome: 'Conta Pendente',
+					email: 'pendente@example.com',
+					senhaHash: 'hash',
+					telefone: '11999999999',
+					role: 'cliente',
+					emailVerificado: false,
+				},
+			]),
+		);
+
+		await expect(
+			servico.buscarUsuarioAtual({ id: 9, papel: 'cliente' }),
+		).rejects.toBeInstanceOf(UnauthorizedException);
 	});
 });

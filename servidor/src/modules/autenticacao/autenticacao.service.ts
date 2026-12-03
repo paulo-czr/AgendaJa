@@ -58,6 +58,8 @@ interface CargaJwt {
 }
 
 const DURACAO_REFRESH_MS = 7 * 24 * 60 * 60 * 1000;
+const HASH_SENHA_FICTICIO =
+	'$2b$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW';
 
 @Injectable()
 export class AutenticacaoServico {
@@ -221,7 +223,12 @@ export class AutenticacaoServico {
 			.where(eq(usuarios.email, dados.email))
 			.limit(1);
 
-		if (!usuario || !(await bcrypt.compare(dados.senha, usuario.senhaHash))) {
+		const senhaValida = await bcrypt.compare(
+			dados.senha,
+			usuario?.senhaHash ?? HASH_SENHA_FICTICIO,
+		);
+
+		if (!usuario || !senhaValida) {
 			throw new UnauthorizedException('E-mail ou senha inválidos.');
 		}
 
@@ -441,8 +448,8 @@ export class AutenticacaoServico {
 			.where(eq(usuarios.id, usuarioAutenticado.id))
 			.limit(1);
 
-		if (!usuario) {
-			throw new UnauthorizedException('Conta não encontrada.');
+		if (!usuario || !usuario.emailVerificado) {
+			throw new UnauthorizedException('Conta não encontrada ou indisponível.');
 		}
 
 		return this.usuarioPublico(usuario);

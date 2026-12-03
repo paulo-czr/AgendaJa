@@ -24,3 +24,9 @@ export const respostaMensagemSchema = z.object({
 export class RespostaMensagemDto extends createZodDto(
 	respostaMensagemSchema,
 ) {}
+
+export const respostaCsrfSchema = z.object({
+	csrfToken: z.string(),
+});
+
+export class RespostaCsrfDto extends createZodDto(respostaCsrfSchema) {}
