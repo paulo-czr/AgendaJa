@@ -101,7 +101,7 @@ export function FichaCliente({ idCliente, aoFechar, aoEditar, aoAgendar }: Propr
 						<a
 							href={linkWhatsapp(ficha.telefone)}
 							target="_blank"
-							rel="noreferrer"
+							rel="noopener noreferrer"
 							aria-label="WhatsApp"
 							title="WhatsApp"
 							className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-lg border border-cor-borda text-xs font-medium text-cor-fonte-primaria transition-colors hover:bg-cor-fundo lg:w-auto lg:justify-start lg:px-3"

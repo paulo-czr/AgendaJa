@@ -19,7 +19,9 @@ export function PaginaLogin() {
 		typeof estado === 'object' &&
 			estado !== null &&
 			'de' in estado &&
-			typeof estado.de === 'string'
+			typeof estado.de === 'string' &&
+			estado.de.startsWith('/') &&
+			!estado.de.startsWith('//')
 			? estado.de
 			: '/';
 
