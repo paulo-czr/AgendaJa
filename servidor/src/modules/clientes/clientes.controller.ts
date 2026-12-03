@@ -19,7 +19,6 @@ import { ClientesServico } from './clientes.service';
 import {
 	ClienteResumoDto,
 	FichaClienteDto,
-	ListaClientesDto,
 } from './dtos/respostas.dto';
 import {
 	AtualizarClienteDto,
@@ -35,7 +34,7 @@ export class ClientesControlador {
 	constructor(private readonly clientes: ClientesServico) {}
 
 	@Get()
-	@ZodSerializerDto(ListaClientesDto)
+	@ZodSerializerDto(ClienteResumoDto)
 	listar(@UsuarioAtual() usuario: UsuarioAutenticado) {
 		return this.clientes.listar(usuario.id);
 	}

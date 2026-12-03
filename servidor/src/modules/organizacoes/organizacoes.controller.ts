@@ -17,8 +17,8 @@ import { AtualizarOrganizacaoDto } from './dtos/atualizar-organizacao.dto';
 import { BuscarOrganizacoesPublicasDto } from './dtos/buscar-organizacoes-publicas.dto';
 import { CriarOrganizacaoDto } from './dtos/criar-organizacao.dto';
 import {
-	ListaOrganizacoesPublicasDto,
 	OrganizacaoPublicaDto,
+	OrganizacaoVitrineResumoDto,
 	ResumoEmpresaDto,
 } from './dtos/respostas.dto';
 import { OrganizacoesServico } from './organizacoes.service';
@@ -28,7 +28,7 @@ export class OrganizacoesPublicasControlador {
 	constructor(private readonly organizacoes: OrganizacoesServico) {}
 
 	@Get('publicas')
-	@ZodSerializerDto(ListaOrganizacoesPublicasDto)
+	@ZodSerializerDto(OrganizacaoVitrineResumoDto)
 	listarPublicas(@Query() consulta: BuscarOrganizacoesPublicasDto) {
 		return this.organizacoes.listarPublicas(consulta.busca);
 	}

@@ -27,8 +27,6 @@ import {
 	AgendamentoClienteDto,
 	AgendamentoEmpresaDto,
 	HorariosLivresDto,
-	ListaAgendamentosClienteDto,
-	ListaAgendamentosEmpresaDto,
 } from './dtos/respostas.dto';
 
 /** Consulta pública de horários livres, usada pela vitrine. */
@@ -51,7 +49,7 @@ export class AgendamentosClienteControlador {
 	constructor(private readonly agendamentos: AgendamentosServico) {}
 
 	@Get()
-	@ZodSerializerDto(ListaAgendamentosClienteDto)
+	@ZodSerializerDto(AgendamentoClienteDto)
 	listar(@UsuarioAtual() usuario: UsuarioAutenticado) {
 		return this.agendamentos.listarDoCliente(usuario.id);
 	}
@@ -83,7 +81,7 @@ export class AgendamentosEmpresaControlador {
 	constructor(private readonly agendamentos: AgendamentosServico) {}
 
 	@Get()
-	@ZodSerializerDto(ListaAgendamentosEmpresaDto)
+	@ZodSerializerDto(AgendamentoEmpresaDto)
 	listar(
 		@UsuarioAtual() usuario: UsuarioAutenticado,
 		@Query() consulta: ConsultarAgendaDto,

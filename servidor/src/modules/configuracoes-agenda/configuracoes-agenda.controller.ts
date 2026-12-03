@@ -20,7 +20,6 @@ import { CriarBloqueioDto, ParametroIdDto } from './dtos/criar-bloqueio.dto';
 import {
 	BloqueioPublicoDto,
 	GradePublicaDto,
-	ListaBloqueiosDto,
 } from './dtos/respostas.dto';
 import { SalvarGradeDto } from './dtos/salvar-grade.dto';
 
@@ -46,7 +45,7 @@ export class ConfiguracoesAgendaControlador {
 	}
 
 	@Get('bloqueios')
-	@ZodSerializerDto(ListaBloqueiosDto)
+	@ZodSerializerDto(BloqueioPublicoDto)
 	listarBloqueios(@UsuarioAtual() usuario: UsuarioAutenticado) {
 		return this.configuracoes.listarBloqueios(usuario.id);
 	}

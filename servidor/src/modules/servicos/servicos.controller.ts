@@ -28,8 +28,6 @@ import {
 } from './dtos/criar-servico.dto';
 import {
 	CategoriaPublicaDto,
-	ListaCategoriasDto,
-	ListaServicosDto,
 	ServicoPublicoDto,
 	VitrinePublicaDto,
 } from './dtos/respostas.dto';
@@ -51,7 +49,7 @@ export class ServicosControlador {
 	}
 
 	@Get('categorias')
-	@ZodSerializerDto(ListaCategoriasDto)
+	@ZodSerializerDto(CategoriaPublicaDto)
 	listarCategorias(@UsuarioAtual() usuario: UsuarioAutenticado) {
 		return this.servicos.listarCategorias(usuario.id);
 	}
@@ -85,7 +83,7 @@ export class ServicosControlador {
 	}
 
 	@Get('meus')
-	@ZodSerializerDto(ListaServicosDto)
+	@ZodSerializerDto(ServicoPublicoDto)
 	listarMeus(@UsuarioAtual() usuario: UsuarioAutenticado) {
 		return this.servicos.listarMeus(usuario.id);
 	}
