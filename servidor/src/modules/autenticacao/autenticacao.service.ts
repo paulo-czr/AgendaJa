@@ -70,6 +70,13 @@ export class AutenticacaoServico {
 		private readonly email: EmailServico,
 	) { }
 
+	/**
+	 * Cria uma nova conta de usuário com e-mail pendente de verificação e envia o link de ativação.
+	 *
+	 * @returns Mensagem informando que o e-mail de verificação foi enviado.
+	 * @throws {ConflictException} Se já existir uma conta registrada com o e-mail informado.
+	 * @throws {ServiceUnavailableException} Se o disparo do e-mail de verificação falhar (com rollback do usuário criado).
+	 */
 	async cadastrar(dados: CadastrarDto): Promise<{ mensagem: string }> {
 		const [existente] = await this.banco
 			.select({ id: usuarios.id })
@@ -124,6 +131,8 @@ export class AutenticacaoServico {
 				this.criarLink('verificar-email', token),
 			);
 		} catch (erro) {
+			// Remove o usuário recém-persistido (e seu token em cascata) se o disparo falhar,
+			// evitando contas presas sem verificação que bloqueariam novas tentativas de cadastro.
 			await this.banco
 				.delete(usuarios)
 				.where(eq(usuarios.id, usuario.id))
