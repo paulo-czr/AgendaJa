@@ -7,14 +7,17 @@ import { EmailServico } from './email.service';
 import { RecuperacaoSenha } from './templates/recuperacao-senha';
 import { VerificacaoEmail } from './templates/verificacao-email';
 
+const URL_WEBHOOK_TESTE =
+	'https://script.google.com/macros/s/implantacao-teste/exec';
+
 describe('serviço e templates de e-mail', () => {
 	let fetchMock: jest.SpyInstance;
 	let configuracaoMock: ConfigService;
 
 	beforeEach(() => {
 		fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
-			new Response(JSON.stringify({ messageId: 'id-teste' }), {
-				status: 201,
+			new Response(JSON.stringify({ ok: true }), {
+				status: 200,
 				headers: { 'content-type': 'application/json' },
 			}),
 		);
@@ -22,7 +25,8 @@ describe('serviço e templates de e-mail', () => {
 		jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
 		const valoresConfiguracao: Record<string, unknown> = {
-			BREVO_API_KEY: 'xkeysib-teste',
+			APPS_SCRIPT_URL: URL_WEBHOOK_TESTE,
+			APPS_SCRIPT_TOKEN: 'token-secreto-apps-script',
 			EMAIL_REMETENTE: 'AgendaJá <sistema@estudante.ifto.edu.br>',
 		};
 
@@ -62,7 +66,7 @@ describe('serviço e templates de e-mail', () => {
 		expect(html).toContain('https://agendaja.example/recuperar-senha?token=xyz');
 	});
 
-	it('envia e-mail de verificação via API HTTPS do Brevo com remetente estruturado e timeout', async () => {
+	it('envia e-mail de verificação via Google Apps Script com token, remetente e timeout', async () => {
 		const servico = new EmailServico(configuracaoMock);
 
 		await servico.enviarVerificacao(
@@ -73,37 +77,34 @@ describe('serviço e templates de e-mail', () => {
 
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		const [url, opcoes] = fetchMock.mock.calls[0] as [string, RequestInit];
-		expect(url).toBe('https://api.brevo.com/v3/smtp/email');
+		expect(url).toBe(URL_WEBHOOK_TESTE);
 		expect(opcoes.method).toBe('POST');
+		expect(opcoes.redirect).toBe('follow');
 		expect(opcoes.signal).toBeInstanceOf(AbortSignal);
 		expect(opcoes.headers).toEqual(
 			expect.objectContaining({
-				'api-key': 'xkeysib-teste',
 				'content-type': 'application/json',
 			}),
 		);
 
 		const corpo = JSON.parse(String(opcoes.body)) as {
-			sender: { name?: string; email: string };
-			to: Array<{ email: string; name?: string }>;
-			subject: string;
-			htmlContent: string;
+			token: string;
+			para: string;
+			assunto: string;
+			html: string;
+			nomeRemetente: string;
 		};
-		expect(corpo.sender).toEqual({
-			name: 'AgendaJá',
-			email: 'sistema@estudante.ifto.edu.br',
-		});
-		expect(corpo.to).toEqual([
-			{ email: 'aluno@estudante.ifto.edu.br', name: 'Aluno IFTO' },
-		]);
-		expect(corpo.subject).toBe('Confirme seu e-mail no AgendaJá');
-		expect(corpo.htmlContent).toContain('Aluno IFTO');
+		expect(corpo.token).toBe('token-secreto-apps-script');
+		expect(corpo.para).toBe('aluno@estudante.ifto.edu.br');
+		expect(corpo.assunto).toBe('Confirme seu e-mail no AgendaJá');
+		expect(corpo.nomeRemetente).toBe('AgendaJá');
+		expect(corpo.html).toContain('Aluno IFTO');
 	});
 
-	it('lança ServiceUnavailableException e registra log quando a API do Brevo retorna erro HTTP', async () => {
+	it('lança ServiceUnavailableException e registra log quando o Google Apps Script retorna ok: false', async () => {
 		fetchMock.mockResolvedValueOnce(
-			new Response(JSON.stringify({ message: 'unauthorized' }), {
-				status: 401,
+			new Response(JSON.stringify({ ok: false, erro: 'Token inválido.' }), {
+				status: 200,
 			}),
 		);
 		const servico = new EmailServico(configuracaoMock);
@@ -118,8 +119,10 @@ describe('serviço e templates de e-mail', () => {
 		expect(Logger.prototype.error).toHaveBeenCalledTimes(1);
 	});
 
-	it('lança ServiceUnavailableException e registra log quando ocorre erro de rede ou timeout', async () => {
-		fetchMock.mockRejectedValueOnce(new DOMException('The operation timed out', 'TimeoutError'));
+	it('lança ServiceUnavailableException e registra log quando o Google Apps Script retorna erro HTTP ou resposta inválida', async () => {
+		fetchMock.mockResolvedValueOnce(
+			new Response('<html>Erro</html>', { status: 500 }),
+		);
 		const servico = new EmailServico(configuracaoMock);
 
 		await expect(
@@ -132,7 +135,23 @@ describe('serviço e templates de e-mail', () => {
 		expect(Logger.prototype.error).toHaveBeenCalledTimes(1);
 	});
 
-	it('valida regras estritas de produção em configuracao.schema (HTTPS, Brevo, SSL banco e segredos JWT distintos)', () => {
+	it('lança ServiceUnavailableException e registra log quando ocorre erro de rede ou timeout', async () => {
+		fetchMock.mockRejectedValueOnce(
+			new DOMException('The operation timed out', 'TimeoutError'),
+		);
+		const servico = new EmailServico(configuracaoMock);
+
+		await expect(
+			servico.enviarVerificacao(
+				'aluno@estudante.ifto.edu.br',
+				'Aluno IFTO',
+				'https://agendaja.example/verificar-email?token=123',
+			),
+		).rejects.toBeInstanceOf(ServiceUnavailableException);
+		expect(Logger.prototype.error).toHaveBeenCalledTimes(1);
+	});
+
+	it('valida regras estritas de produção em configuracao.schema (HTTPS, Apps Script, SSL banco e segredos JWT distintos)', () => {
 		const baseProducao = {
 			NODE_ENV: 'production',
 			DATABASE_URL:
@@ -143,7 +162,8 @@ describe('serviço e templates de e-mail', () => {
 			JWT_EXPIRACAO: '15m',
 			JWT_REFRESH_SEGREDO: 'segredo-refresh-producao-com-pelo-menos-32-chars',
 			JWT_REFRESH_EXPIRACAO: '7d',
-			BREVO_API_KEY: 'xkeysib-producao',
+			APPS_SCRIPT_URL: URL_WEBHOOK_TESTE,
+			APPS_SCRIPT_TOKEN: 'token-secreto-producao',
 			EMAIL_REMETENTE: 'AgendaJá <sistema@agendaja.com>',
 		};
 
@@ -152,7 +172,14 @@ describe('serviço e templates de e-mail', () => {
 		expect(() =>
 			validarConfiguracao({
 				...baseProducao,
-				BREVO_API_KEY: '',
+				APPS_SCRIPT_URL: 'http://script.google.com/macros/s/abc/exec',
+			}),
+		).toThrow();
+
+		expect(() =>
+			validarConfiguracao({
+				...baseProducao,
+				APPS_SCRIPT_TOKEN: '',
 			}),
 		).toThrow();
 

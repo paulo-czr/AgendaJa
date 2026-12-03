@@ -34,7 +34,15 @@ export const configuracaoAmbienteSchema = z
 		JWT_EXPIRACAO: z.literal('15m'),
 		JWT_REFRESH_SEGREDO: z.string().min(32),
 		JWT_REFRESH_EXPIRACAO: z.literal('7d'),
-		BREVO_API_KEY: z.string().trim().min(1),
+		APPS_SCRIPT_URL: z
+			.string()
+			.trim()
+			.url()
+			.refine(
+				(valor) => valor.startsWith('https://'),
+				'APPS_SCRIPT_URL deve utilizar HTTPS.',
+			),
+		APPS_SCRIPT_TOKEN: z.string().trim().min(1),
 		EMAIL_REMETENTE: z
 			.string()
 			.trim()
