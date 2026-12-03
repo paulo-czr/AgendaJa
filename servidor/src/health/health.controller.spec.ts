@@ -1,18 +1,52 @@
-import { Test, TestingModule } from '@nestjs/testing';
+import {
+	HealthCheckError,
+	type HealthCheckService,
+	type HealthIndicatorFunction,
+} from '@nestjs/terminus';
+import type { BancoDados } from '../database/banco-dados.module';
 import { HealthController } from './health.controller';
 
 describe('HealthController', () => {
-  let controller: HealthController;
+	const criarServicoSaude = (): HealthCheckService =>
+		({
+			check: jest.fn(async (indicadores: HealthIndicatorFunction[]) => {
+				const resultados = await Promise.all(
+					indicadores.map((indicador) => indicador()),
+				);
+				return { status: 'ok', details: Object.assign({}, ...resultados) };
+			}),
+		}) as unknown as HealthCheckService;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [HealthController],
-    }).compile();
+	it('retorna status up quando o banco responde', async () => {
+		const banco = {
+			execute: jest.fn().mockResolvedValue([{ '?column?': 1 }]),
+		} as unknown as BancoDados;
 
-    controller = module.get<HealthController>(HealthController);
-  });
+		const controller = new HealthController(criarServicoSaude(), banco);
+		const resposta = await controller.check();
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
+		expect(resposta).toEqual({
+			status: 'ok',
+			details: { supabase: { status: 'up' } },
+		});
+	});
+
+	it('omite detalhes sensíveis da string de conexão quando o banco falha', async () => {
+		const banco = {
+			execute: jest
+				.fn()
+				.mockRejectedValue(
+					new Error('password authentication failed for postgresql://segredo'),
+				),
+		} as unknown as BancoDados;
+
+		const controller = new HealthController(criarServicoSaude(), banco);
+
+		await expect(controller.check()).rejects.toThrow(HealthCheckError);
+		try {
+			await controller.check();
+		} catch (erro) {
+			expect(JSON.stringify(erro)).not.toContain('postgresql://segredo');
+		}
+	});
 });
