@@ -21,15 +21,15 @@
 
 ## 📋 Sumário
 
-- [Visão Geral](#-visão-geral)
-- [Stack Tecnológica](#️-stack-tecnológica)
+- [Visão Geral](#-visao-geral)
+- [Stack Tecnológica](#️-stack-tecnologica)
 - [Arquitetura do Monorepo](#-arquitetura-do-monorepo)
-- [Regras de Negócio e Segurança](#-regras-de-negócio-e-segurança)
-- [Configuração Local](#-configuração-local)
-- [Scripts Disponíveis](#-scripts-disponíveis)
-- [Variáveis de Ambiente](#️-variáveis-de-ambiente)
+- [Regras de Negócio e Segurança](#-regras-de-negocio-e-seguranca)
+- [Configuração Local](#-configuracao-local)
+- [Scripts Disponíveis](#-scripts-disponiveis)
+- [Variáveis de Ambiente](#️-variaveis-de-ambiente)
 - [Capturas de Tela](#️-capturas-de-tela)
-- [Validação e Testes](#-validação-e-testes)
+- [Validação e Testes](#-validacao-e-testes)
 
 ---
 
@@ -39,6 +39,12 @@ O **AgendaJá** atende dois perfis principais de usuário em uma única platafor
 
 - **Clientes:** descobrem estabelecimentos parceiros na vitrine pública, comparam serviços, durações e preços, reservam horários em tempo real e acompanham ou cancelam seus agendamentos.
 - **Empresas (Prestadores):** gerenciam o painel operacional com resumo semanal, calendário de funcionamento, catálogo de serviços e categorias, base de clientes, regras de expediente/pausa, capacidade simultânea e bloqueios pontuais na agenda.
+
+### Ambiente publicado
+
+O sistema está disponível em produção pelo link:
+
+**[https://agenda-ja-bay.vercel.app](https://agenda-ja-bay.vercel.app)**
 
 ---
 
@@ -167,15 +173,15 @@ AgendaJa/
 
 ## Capturas de Tela
 
-> *Espaço reservado para prints das telas principais do sistema (imagens em `docs/screenshots/`).*
+Capturas realizadas no ambiente publicado em `https://agenda-ja-bay.vercel.app`.
 
 | Visão do Cliente (Descoberta & Vitrine) | Painel da Empresa (Dashboard & Agenda) |
 | :---: | :---: |
-| *Adicione `docs/screenshots/home-cliente.png`* | *Adicione `docs/screenshots/home-empresa.png`* |
+| ![Página inicial cliente — descoberta de estabelecimentos](docs/screenshots/home-cliente.png) | ![Página inicial empresa — Dashboard](docs/screenshots/home-empresa.png) |
 
-| Autenticação | Configurações & Serviços |
+| Login | Configurações & Serviços |
 | :---: | :---: |
-| *Adicione `docs/screenshots/login.png`* | *Adicione `docs/screenshots/configuracoes.png`* |
+| ![Tela de login](docs/screenshots/login.png) | ![Vitrine pública de uma organização](docs/screenshots/vitrine.png) |
 
 ---
 
