@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Filter, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Botao } from '../../../components/Botao';
