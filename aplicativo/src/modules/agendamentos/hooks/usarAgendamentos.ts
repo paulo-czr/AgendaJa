@@ -66,6 +66,24 @@ export function usarAgendaEmpresa(data: string, habilitado = true) {
  * Horários livres de um serviço em uma data. `publico` usa as regras do
  * cliente (2 horas de antecedência); senão, as da empresa.
  */
+/** Agendamentos ativos da empresa nos próximos 7 dias (a partir de amanhã). */
+export function usarAgendamentosFuturos(habilitado = true) {
+	const consulta = useQuery({
+		queryKey: [...CHAVE_AGENDA_EMPRESA, 'futuros'],
+		queryFn: agendamentosServico.listarFuturos,
+		enabled: habilitado,
+		staleTime: 30_000,
+	});
+
+	return {
+		agendamentos: consulta.data ?? [],
+		carregando: consulta.isPending && habilitado,
+		atualizando: consulta.isFetching,
+		erro: consulta.error,
+		recarregar: consulta.refetch,
+	};
+}
+
 export function usarHorariosLivres(
 	idServico: number | null,
 	data: string,
