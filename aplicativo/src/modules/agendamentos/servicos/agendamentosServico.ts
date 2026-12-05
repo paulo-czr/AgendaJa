@@ -52,6 +52,11 @@ export const agendamentosServico = {
 		return resposta.data;
 	},
 
+	async listarFuturos(): Promise<AgendamentoEmpresa[]> {
+		const resposta = await clienteHttp.get<AgendamentoEmpresa[]>('/agendamentos/futuros');
+		return resposta.data;
+	},
+
 	async horariosEmpresa(idServico: number, data: string): Promise<HorariosLivres> {
 		const resposta = await clienteHttp.get<HorariosLivres>(
 			'/agendamentos/horarios-livres',
