@@ -5,7 +5,7 @@ import {
 	NotFoundException,
 	UnprocessableEntityException,
 } from '@nestjs/common';
-import { and, asc, desc, eq, gt, inArray, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, gt, inArray, lt, sql } from 'drizzle-orm';
 import {
 	BANCO_DADOS,
 	type BancoDados,
@@ -230,6 +230,30 @@ export class AgendamentosServico {
 					eq(servicos.idOrganizacao, organizacao.id),
 					lt(agendamentos.dataHoraInicio, dia.fim),
 					gt(agendamentos.dataHoraFim, dia.inicio),
+				),
+			)
+			.orderBy(asc(agendamentos.dataHoraInicio), asc(agendamentos.id));
+
+		return linhas.map((linha) => this.paraEmpresa(linha));
+	}
+
+	/** Agendamentos ativos dos próximos N dias a partir de amanhã, em ordem cronológica. */
+	async listarFuturosDaEmpresa(
+		idUsuario: number,
+		dias = 7,
+	): Promise<AgendamentoEmpresa[]> {
+		const organizacao = await this.organizacoes.buscarPorUsuario(idUsuario);
+		const hoje = intervaloDoDia(dataLocalDe(new Date()));
+		const inicioJanela = hoje.fim;
+		const fimJanela = new Date(inicioJanela.getTime() + dias * 24 * 60 * 60 * 1000);
+
+		const linhas = await this.consultaEmpresa()
+			.where(
+				and(
+					eq(servicos.idOrganizacao, organizacao.id),
+					inArray(agendamentos.status, STATUS_ATIVOS),
+					gte(agendamentos.dataHoraInicio, inicioJanela),
+					lt(agendamentos.dataHoraInicio, fimJanela),
 				),
 			)
 			.orderBy(asc(agendamentos.dataHoraInicio), asc(agendamentos.id));

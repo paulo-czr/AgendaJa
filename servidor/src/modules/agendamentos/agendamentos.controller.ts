@@ -89,6 +89,12 @@ export class AgendamentosEmpresaControlador {
 		return this.agendamentos.listarDaEmpresa(usuario.id, consulta.data);
 	}
 
+	@Get('futuros')
+	@ZodSerializerDto(AgendamentoEmpresaDto)
+	listarFuturos(@UsuarioAtual() usuario: UsuarioAutenticado) {
+		return this.agendamentos.listarFuturosDaEmpresa(usuario.id);
+	}
+
 	@Get('horarios-livres')
 	@ZodSerializerDto(HorariosLivresDto)
 	horariosLivres(
