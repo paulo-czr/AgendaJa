@@ -51,7 +51,7 @@ export function CartaoAutenticacao({
 					className="mt-8 flex items-center justify-center gap-6"
 				>
 					<a
-						href="https://www.linkedin.com/in/SEU_USUARIO_LINKEDIN"
+						href="https://lnkd.in/p/dV278c9N"
 						target="_blank"
 						rel="noopener noreferrer"
 						aria-label="LinkedIn do desenvolvedor"
